@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    @keyframes tealPulse {
+      0%, 100% { box-shadow: 0 0 0 1px #4FC9B0, 0 0 18px rgba(79,201,176,0.35); }
+      50% { box-shadow: 0 0 0 1px #4FC9B0, 0 0 30px rgba(79,201,176,0.6); }
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    a { color: #4FC9B0; }
+    a:hover { color: #EFE9DC; }
+    input, select { font-family: 'IBM Plex Sans', sans-serif; }
+  </style>
+</helmet>
+
+<div style="background:repeating-radial-gradient(circle at 1px 1px, rgba(239,233,220,0.05) 1px, transparent 1.6px) 0 0/14px 14px, #151311;color:#EFE9DC;min-height:100vh;font-family:'IBM Plex Sans',sans-serif;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid rgba(239,233,220,0.16);position:sticky;top:0;background:#151311;z-index:20;flex-wrap:wrap;gap:16px;">
+    <a href="./Agent%20Dojo%20Landing%20Page.dc.html" style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-decoration:none;color:rgba(239,233,220,0.6);">← AGENT DOJO</a>
+    <div style="display:flex;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+        <button onClick="{{ tab.onSelect }}" style="{{ tab.style }}">{{ tab.kanji }} {{ tab.label }}</button>
+      </sc-for>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(79,201,176,0.85);display:flex;align-items:center;gap:6px;">
+      <span style="width:7px;height:7px;background:#4FC9B0;display:inline-block;animation:blink 1.6s infinite;"></span>LIVE · ANILIST + CLAUDE
+    </div>
+  </div>
+
+  <sc-if value="{{ isPipeline }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1160px;margin:0 auto;padding:64px 32px;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">01 · [ LINEAR CHAIN ]</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,80px);margin:0 0 16px;letter-spacing:0.01em;">PIPELINE</h2>
+      <p style="max-width:640px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 32px;">Pick a genre. Each step runs for real against AniList — fetch, filter, rank, then Claude writes the digest.</p>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;">
+        <select value="{{ pipeline.genre }}" onChange="{{ onGenreChange }}" style="background:#EFE9DC;color:#151311;border:1px solid rgba(239,233,220,0.3);padding:12px 14px;font-size:14px;">
+          <sc-for list="{{ genreOptions }}" as="g" hint-placeholder-count="6">
+            <option value="{{ g }}">{{ g }}</option>
+          </sc-for>
+        </select>
+        <button onClick="{{ runPipelineHandler }}" style="{{ pipelineRunStyle }}">{{ pipelineRunLabel }}</button>
+      </div>
+
+      <div style="border:1px solid rgba(239,233,220,0.16);padding:40px;">
+        <div style="display:flex;align-items:stretch;gap:16px;flex-wrap:wrap;">
+          <sc-for list="{{ pipelineSteps }}" as="s" hint-placeholder-count="4">
+            <sc-if value="{{ s.hasConnector }}" hint-placeholder-val="{{ false }}">
+              <div style="align-self:center;color:rgba(239,233,220,0.35);font-family:'IBM Plex Mono',monospace;">→</div>
+            </sc-if>
+            <div style="{{ s.style }}">
+              <sc-if value="{{ s.stamped }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+              </sc-if>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">{{ s.label }}</div>
+              <div style="font-size:11.5px;line-height:1.4;color:rgba(21,19,17,0.65);margin-top:6px;">{{ s.sub }}</div>
+              <div style="{{ s.statusRowStyle }}">{{ s.statusLabel }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:28px;border-top:1px solid rgba(239,233,220,0.16);padding-top:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;color:rgba(239,233,220,0.4);margin-bottom:8px;">EXECUTION TRACE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;color:#4FC9B0;max-height:220px;overflow-y:auto;">
+            <sc-for list="{{ pipelineLog }}" as="entry" hint-placeholder-count="0">
+              <div>{{ entry.t }} — {{ entry.msg }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRouter }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1160px;margin:0 auto;padding:64px 32px;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">02 · [ CLASSIFY & DISPATCH ]</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,80px);margin:0 0 16px;letter-spacing:0.01em;">ROUTER</h2>
+      <p style="max-width:640px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 32px;">Type a real anime title. It's looked up on AniList, classified by its actual genres, then routed to a Claude-powered specialist agent.</p>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;">
+        <input type="text" placeholder="e.g. Death Note" value="{{ router.query }}" onChange="{{ onRouterQueryChange }}" onKeyDown="{{ onRouterKeyDown }}" style="background:#EFE9DC;color:#151311;border:1px solid rgba(239,233,220,0.3);padding:12px 14px;font-size:14px;min-width:240px;"></input>
+        <button onClick="{{ runRouterHandler }}" style="{{ routerRunStyle }}">{{ routerRunLabel }}</button>
+      </div>
+
+      <div style="border:1px solid rgba(239,233,220,0.16);padding:40px;">
+        <sc-if value="{{ routerMedia }}" hint-placeholder-val="{{ false }}">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(239,233,220,0.6);margin-bottom:24px;">{{ routerMediaLine }}</div>
+        </sc-if>
+        <div style="display:flex;justify-content:center;margin-bottom:28px;">
+          <div style="{{ routerClassifierStyle }}">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.05em;">GENRE CLASSIFIER</div>
+            <div style="{{ routerClassifierStatusStyle }}">{{ routerClassifierStatusLabel }}</div>
+          </div>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.45);margin-bottom:8px;">SPECIALIST AGENTS</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+          <sc-for list="{{ routerLanes }}" as="l" hint-placeholder-count="4">
+            <div style="{{ l.style }}">
+              <sc-if value="{{ l.stamped }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+              </sc-if>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.04em;">{{ l.label }}</div>
+              <div style="{{ l.statusRowStyle }}">{{ l.statusLabel }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:28px;border-top:1px solid rgba(239,233,220,0.16);padding-top:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;color:rgba(239,233,220,0.4);margin-bottom:8px;">EXECUTION TRACE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;color:#4FC9B0;max-height:220px;overflow-y:auto;">
+            <sc-for list="{{ routerLog }}" as="entry" hint-placeholder-count="0">
+              <div>{{ entry.t }} — {{ entry.msg }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReflection }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1160px;margin:0 auto;padding:64px 32px;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">03 · [ DRAFT / CRITIQUE LOOP ]</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,80px);margin:0 0 16px;letter-spacing:0.01em;">REFLECTION</h2>
+      <p style="max-width:640px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 32px;">Type a real anime title. Claude drafts a blurb from its actual synopsis, critiques its own draft, then revises it.</p>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;">
+        <input type="text" placeholder="e.g. Frieren: Beyond Journey's End" value="{{ reflection.title }}" onChange="{{ onReflectionTitleChange }}" onKeyDown="{{ onReflectionKeyDown }}" style="background:#EFE9DC;color:#151311;border:1px solid rgba(239,233,220,0.3);padding:12px 14px;font-size:14px;min-width:280px;"></input>
+        <button onClick="{{ runReflectionHandler }}" style="{{ reflectionRunStyle }}">{{ reflectionRunLabel }}</button>
+      </div>
+
+      <div style="border:1px solid rgba(239,233,220,0.16);padding:40px;">
+        <div style="display:flex;align-items:stretch;gap:16px;flex-wrap:wrap;">
+          <sc-for list="{{ reflectionSteps }}" as="s" hint-placeholder-count="3">
+            <sc-if value="{{ s.hasConnector }}" hint-placeholder-val="{{ false }}">
+              <div style="align-self:center;color:rgba(239,233,220,0.35);font-family:'IBM Plex Mono',monospace;">→</div>
+            </sc-if>
+            <div style="{{ s.style }}">
+              <sc-if value="{{ s.stamped }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+              </sc-if>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">{{ s.label }}</div>
+              <div style="{{ s.statusRowStyle }}">{{ s.statusLabel }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:28px;border-top:1px solid rgba(239,233,220,0.16);padding-top:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;color:rgba(239,233,220,0.4);margin-bottom:8px;">EXECUTION TRACE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;color:#4FC9B0;max-height:220px;overflow-y:auto;">
+            <sc-for list="{{ reflectionLog }}" as="entry" hint-placeholder-count="0">
+              <div>{{ entry.t }} — {{ entry.msg }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isOrchestrator }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1160px;margin:0 auto;padding:64px 32px;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">04 · [ FAN-OUT / FAN-IN ]</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(36px,6vw,72px);margin:0 0 16px;letter-spacing:0.01em;">ORCHESTRATOR–WORKERS</h2>
+      <p style="max-width:640px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 32px;">Type a real anime title. Three workers run in parallel against real AniList data and Claude, then the orchestrator compiles the report.</p>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;">
+        <input type="text" placeholder="e.g. Chainsaw Man" value="{{ orchestrator.title }}" onChange="{{ onOrchestratorTitleChange }}" onKeyDown="{{ onOrchestratorKeyDown }}" style="background:#EFE9DC;color:#151311;border:1px solid rgba(239,233,220,0.3);padding:12px 14px;font-size:14px;min-width:240px;"></input>
+        <button onClick="{{ runOrchestratorHandler }}" style="{{ orchestratorRunStyle }}">{{ orchestratorRunLabel }}</button>
+      </div>
+
+      <div style="border:1px solid rgba(239,233,220,0.16);padding:40px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="{{ orchestratorHubStyle }}">
+            <sc-if value="{{ orchestratorDone }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+            </sc-if>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">ORCHESTRATOR</div>
+            <div style="{{ orchestratorHubStatusStyle }}">{{ orchestratorHubStatusLabel }}</div>
+          </div>
+          <div style="width:1px;height:26px;background:rgba(239,233,220,0.3);"></div>
+          <div style="width:min(560px,100%);height:1px;background:rgba(239,233,220,0.3);"></div>
+          <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:26px;">
+            <sc-for list="{{ orchestratorWorkers }}" as="w" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:1px;height:18px;background:rgba(239,233,220,0.3);"></div>
+                <div style="{{ w.style }}">
+                  <sc-if value="{{ w.stamped }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+                  </sc-if>
+                  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.04em;">{{ w.label }}</div>
+                  <div style="{{ w.statusRowStyle }}">{{ w.statusLabel }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;border-top:1px solid rgba(239,233,220,0.16);padding-top:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;color:rgba(239,233,220,0.4);margin-bottom:8px;">EXECUTION TRACE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;color:#4FC9B0;max-height:220px;overflow-y:auto;">
+            <sc-for list="{{ orchestratorLog }}" as="entry" hint-placeholder-count="0">
+              <div>{{ entry.t }} — {{ entry.msg }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const INK = '#151311';
+const PAPER = '#EFE9DC';
+const HANKO = '#C1442C';
+const TEAL = '#4FC9B0';
+const HAIRLINE_ON_PAPER = 'rgba(21,19,17,0.18)';
+const NODE_BASE = 'background:' + PAPER + ';color:' + INK + ';border:1px solid ' + HAIRLINE_ON_PAPER + ';padding:14px 16px;min-width:150px;position:relative;transition:box-shadow .3s, border-color .3s;';
+
+const TABS = [
+  { id: 'pipeline', label: 'PIPELINE', kanji: '順' },
+  { id: 'router', label: 'ROUTER', kanji: '分' },
+  { id: 'reflection', label: 'REFLECTION', kanji: '省' },
+  { id: 'orchestrator', label: 'ORCHESTRATOR', kanji: '統' }
+];
+
+const GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Thriller'];
+
+const ROUTER_LANES = [
+  { id: 'action', label: 'ACTION AGENT' },
+  { id: 'romance', label: 'ROMANCE AGENT' },
+  { id: 'adventure', label: 'ADVENTURE AGENT' },
+  { id: 'thriller', label: 'THRILLER AGENT' }
+];
+
+const GENRE_LANE_MAP = { Action: 'action', 'Sci-Fi': 'action', Sports: 'action', Adventure: 'adventure', Comedy: 'adventure', Fantasy: 'adventure', Romance: 'romance', Drama: 'romance', 'Slice of Life': 'romance', Mystery: 'thriller', Psychological: 'thriller', Thriller: 'thriller', Horror: 'thriller', Supernatural: 'thriller' };
+
+let LOG_ID = 0;
+
+class Component extends DCLogic {
+  state = {
+    activeTab: 'pipeline',
+    log: [],
+    pipeline: { genre: 'Action', running: false, status: { fetch: 'queued', filter: 'queued', rank: 'queued', summarize: 'queued' } },
+    router: { query: '', running: false, media: null, lane: null, status: { search: 'queued', classify: 'queued', agent: 'queued' } },
+    reflection: { title: '', running: false, status: { draft: 'queued', critique: 'queued', revise: 'queued' } },
+    orchestrator: { title: '', running: false, media: null, status: { genre: 'queued', score: 'queued', synopsis: 'queued', compile: 'queued' } }
+  };
+
+  componentDidMount() {
+    const q = new URLSearchParams(window.location.search).get('tab');
+    if (q && TABS.some(t => t.id === q)) this.setState({ activeTab: q });
+    this._timers = [];
+  }
+
+  componentWillUnmount() {
+    (this._timers || []).forEach(t => clearTimeout(t));
+  }
+
+  sleep(ms) { return new Promise(r => { const t = setTimeout(r, ms); this._timers.push(t); }); }
+
+  addLog(tag, text) {
+    const id = ++LOG_ID;
+    const t = new Date().toLocaleTimeString([], { hour12: false });
+    this.setState(s => ({ log: [...s.log, { id, tag, t, msg: text }].slice(-300) }));
+    return id;
+  }
+
+  updateLog(id, text) {
+    this.setState(s => ({ log: s.log.map(e => e.id === id ? { ...e, msg: text } : e) }));
+  }
+
+  revealInto(id, fullText, doneCb) {
+    let i = 0;
+    const chunk = Math.max(1, Math.round(fullText.length / 50));
+    const tick = () => {
+      i += chunk;
+      this.updateLog(id, fullText.slice(0, Math.min(i, fullText.length)));
+      if (i < fullText.length) { const t = setTimeout(tick, 18); this._timers.push(t); }
+      else { doneCb && doneCb(); }
+    };
+    tick();
+  }
+
+  async queryAniList(query, variables) {
+    const res = await fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query, variables })
+    });
+    if (!res.ok) throw new Error('AniList HTTP ' + res.status);
+    const json = await res.json();
+    if (json.errors) throw new Error(json.errors[0].message);
+    return json.data;
+  }
+
+  cleanDesc(d) { return (d || '').replace(/<[^>]*>/g, ''); }
+
+  nodeStyle(kind) {
+    if (kind === 'active') return NODE_BASE + 'border-color:' + TEAL + ';animation: tealPulse 1.4s ease-in-out infinite;';
+    if (kind === 'done') return NODE_BASE + 'border-color:' + HANKO + ';';
+    return NODE_BASE;
+  }
+
+  statusKind(status) { return status === 'done' ? 'done' : (status === 'running' || status === 'streaming' ? 'active' : 'idle'); }
+
+  buildStep(label, desc, status, hasConnector) {
+    const labelMap = { queued: 'QUEUED', running: 'RUNNING…', streaming: 'STREAMING…', done: 'DONE' };
+    const colorMap = { queued: 'rgba(21,19,17,0.4)', running: TEAL, streaming: TEAL, done: HANKO };
+    return {
+      label, sub: desc,
+      style: this.nodeStyle(this.statusKind(status)),
+      stamped: status === 'done',
+      hasConnector,
+      statusLabel: labelMap[status],
+      statusRowStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;letter-spacing:0.06em;margin-top:8px;color:' + colorMap[status] + ';'
+    };
+  }
+
+  // ---------- Pipeline ----------
+  async runPipeline() {
+    if (this.state.pipeline.running) return;
+    const genre = this.state.pipeline.genre;
+    this.setState(s => ({ pipeline: { ...s.pipeline, running: true, status: { fetch: 'running', filter: 'queued', rank: 'queued', summarize: 'queued' } } }));
+    this.addLog('pipeline', 'FETCH → querying AniList for genre "' + genre + '"');
+    try {
+      const data = await this.queryAniList('query($g:String){ Page(perPage:15){ media(genre:$g, sort:POPULARITY_DESC, type:ANIME){ title{romaji} averageScore } } }', { g: genre });
+      const list = (data.Page.media || []).filter(m => m.averageScore != null);
+      this.addLog('pipeline', 'FETCH → retrieved ' + list.length + ' titles');
+      this.setState(s => ({ pipeline: { ...s.pipeline, status: { ...s.pipeline.status, fetch: 'done', filter: 'running' } } }));
+      await this.sleep(400);
+      const filtered = list.filter(m => m.averageScore >= 70);
+      this.addLog('pipeline', 'FILTER → ' + filtered.length + ' titles with averageScore ≥ 70');
+      this.setState(s => ({ pipeline: { ...s.pipeline, status: { ...s.pipeline.status, filter: 'done', rank: 'running' } } }));
+      await this.sleep(400);
+      const ranked = [...filtered].sort((a, b) => b.averageScore - a.averageScore).slice(0, 5);
+      this.addLog('pipeline', 'RANK → top ' + ranked.length + ': ' + ranked.map(r => r.title.romaji + ' (' + r.averageScore + ')').join(', '));
+      this.setState(s => ({ pipeline: { ...s.pipeline, status: { ...s.pipeline.status, rank: 'done', summarize: 'streaming' } } }));
+      const streamId = this.addLog('pipeline', '');
+      const prompt = 'Write a concise 2-3 sentence digest for an anime fan based on this ranked list (title — averageScore): ' + ranked.map(r => r.title.romaji + ' — ' + r.averageScore).join('; ') + '. Technical, factual tone, no fluff. Plain text only, no markdown.';
+      const text = await window.claude.complete(prompt);
+      this.revealInto(streamId, text, () => {
+        this.setState(s => ({ pipeline: { ...s.pipeline, status: { ...s.pipeline.status, summarize: 'done' }, running: false } }));
+      });
+    } catch (e) {
+      this.addLog('pipeline', 'ERROR → ' + (e.message || e));
+      this.setState(s => ({ pipeline: { ...s.pipeline, running: false } }));
+    }
+  }
+
+  // ---------- Router ----------
+  async runRouter() {
+    const q = this.state.router.query.trim();
+    if (!q || this.state.router.running) return;
+    this.setState(s => ({ router: { ...s.router, running: true, media: null, lane: null, status: { search: 'running', classify: 'queued', agent: 'queued' } } }));
+    this.addLog('router', 'SEARCH → querying AniList for "' + q + '"');
+    try {
+      const data = await this.queryAniList('query($s:String){ Media(search:$s, type:ANIME){ title{romaji} genres averageScore description(asHtml:false) } }', { s: q });
+      const media = data.Media;
+      if (!media) throw new Error('no match found');
+      const desc = this.cleanDesc(media.description);
+      this.addLog('router', 'SEARCH → found "' + media.title.romaji + '" · genres: ' + media.genres.join(', '));
+      this.setState(s => ({ router: { ...s.router, media: { ...media, description: desc }, status: { ...s.router.status, search: 'done', classify: 'running' } } }));
+      await this.sleep(500);
+      const lane = media.genres.map(g => GENRE_LANE_MAP[g]).find(Boolean) || 'action';
+      this.addLog('router', 'CLASSIFY → routing to ' + lane.toUpperCase() + ' AGENT');
+      this.setState(s => ({ router: { ...s.router, lane, status: { ...s.router.status, classify: 'done', agent: 'streaming' } } }));
+      const streamId = this.addLog('router', '');
+      const prompt = 'You are the ' + lane + ' recommendation agent. Based on this anime — title: ' + media.title.romaji + '; genres: ' + media.genres.join(', ') + '; synopsis: ' + desc.slice(0, 400) + ' — recommend 3 similar anime titles in one sentence. Technical, factual tone. Plain text only, no markdown.';
+      const text = await window.claude.complete(prompt);
+      this.revealInto(streamId, text, () => {
+        this.setState(s => ({ router: { ...s.router, status: { ...s.router.status, agent: 'done' }, running: false } }));
+      });
+    } catch (e) {
+      this.addLog('router', 'ERROR → ' + (e.message || e));
+      this.setState(s => ({ router: { ...s.router, running: false } }));
+    }
+  }
+
+  // ---------- Reflection ----------
+  async runReflection() {
+    const title = this.state.reflection.title.trim();
+    if (!title || this.state.reflection.running) return;
+    this.setState(s => ({ reflection: { ...s.reflection, running: true, status: { draft: 'queued', critique: 'queued', revise: 'queued' } } }));
+    this.addLog('reflection', 'FETCH → looking up "' + title + '" on AniList');
+    try {
+      const data = await this.queryAniList('query($s:String){ Media(search:$s, type:ANIME){ title{romaji} description(asHtml:false) } }', { s: title });
+      const media = data.Media;
+      if (!media) throw new Error('no match found');
+      const desc = this.cleanDesc(media.description);
+      this.addLog('reflection', 'FETCH → synopsis retrieved for "' + media.title.romaji + '"');
+      this.setState(s => ({ reflection: { ...s.reflection, status: { ...s.reflection.status, draft: 'streaming' } } }));
+
+      const draftId = this.addLog('reflection', '');
+      const draftPrompt = 'Write a spoiler-free, 2-sentence blurb for "' + media.title.romaji + '" based on: ' + desc.slice(0, 500) + ' Plain text only, no markdown.';
+      const draftText = await window.claude.complete(draftPrompt);
+      await new Promise(res => this.revealInto(draftId, draftText, res));
+      this.setState(s => ({ reflection: { ...s.reflection, status: { ...s.reflection.status, draft: 'done', critique: 'streaming' } } }));
+
+      const critiqueId = this.addLog('reflection', '');
+      const critiquePrompt = 'Critique this anime blurb for spoilers, tone, and length in 1-2 sentences: "' + draftText + '". Plain text only, no markdown.';
+      const critiqueText = await window.claude.complete(critiquePrompt);
+      await new Promise(res => this.revealInto(critiqueId, critiqueText, res));
+      this.setState(s => ({ reflection: { ...s.reflection, status: { ...s.reflection.status, critique: 'done', revise: 'streaming' } } }));
+
+      const reviseId = this.addLog('reflection', '');
+      const revisePrompt = 'Revise this blurb incorporating the critique. Blurb: "' + draftText + '" Critique: "' + critiqueText + '". Return only the revised 2-sentence blurb. Plain text only, no markdown.';
+      const revisedText = await window.claude.complete(revisePrompt);
+      this.revealInto(reviseId, revisedText, () => {
+        this.setState(s => ({ reflection: { ...s.reflection, status: { ...s.reflection.status, revise: 'done' }, running: false } }));
+      });
+    } catch (e) {
+      this.addLog('reflection', 'ERROR → ' + (e.message || e));
+      this.setState(s => ({ reflection: { ...s.reflection, running: false } }));
+    }
+  }
+
+  // ---------- Orchestrator ----------
+  async runOrchestrator() {
+    const title = this.state.orchestrator.title.trim();
+    if (!title || this.state.orchestrator.running) return;
+    this.setState(s => ({ orchestrator: { ...s.orchestrator, running: true, media: null, status: { genre: 'queued', score: 'queued', synopsis: 'queued', compile: 'queued' } } }));
+    this.addLog('orchestrator', 'DISPATCH → fetching base record for "' + title + '"');
+    try {
+      const data = await this.queryAniList('query($s:String){ Media(search:$s, type:ANIME){ title{romaji} genres averageScore popularity description(asHtml:false) } }', { s: title });
+      const media = data.Media;
+      if (!media) throw new Error('no match found');
+      const desc = this.cleanDesc(media.description);
+      this.setState(s => ({ orchestrator: { ...s.orchestrator, media: { ...media, description: desc }, status: { genre: 'running', score: 'running', synopsis: 'running', compile: 'queued' } } }));
+      this.addLog('orchestrator', 'DISPATCH → "' + media.title.romaji + '" — running 3 workers in parallel');
+
+      const t1 = setTimeout(() => {
+        this.addLog('orchestrator', 'GENRE WORKER → ' + media.genres.join(', '));
+        this.setState(s => ({ orchestrator: { ...s.orchestrator, status: { ...s.orchestrator.status, genre: 'done' } } }));
+      }, 500);
+      const t2 = setTimeout(() => {
+        this.addLog('orchestrator', 'SCORE WORKER → averageScore ' + media.averageScore + ', popularity ' + media.popularity);
+        this.setState(s => ({ orchestrator: { ...s.orchestrator, status: { ...s.orchestrator.status, score: 'done' } } }));
+      }, 700);
+      this._timers.push(t1, t2);
+
+      const streamId = this.addLog('orchestrator', '');
+      const prompt = 'Summarize this anime synopsis in 2 sentences, factual tone: ' + desc.slice(0, 500) + ' Plain text only, no markdown.';
+      const synopsisText = await window.claude.complete(prompt);
+      await new Promise(res => this.revealInto(streamId, synopsisText, res));
+      this.setState(s => ({ orchestrator: { ...s.orchestrator, status: { ...s.orchestrator.status, synopsis: 'done' } } }));
+
+      await this.sleep(400);
+      this.setState(s => ({ orchestrator: { ...s.orchestrator, status: { ...s.orchestrator.status, compile: 'running' } } }));
+      this.addLog('orchestrator', 'COMPILE → merging worker outputs into final report');
+      await this.sleep(400);
+      this.addLog('orchestrator', 'COMPILE → ' + media.title.romaji + ' — ' + media.genres.join('/') + ' · score ' + media.averageScore + '. ' + synopsisText);
+      this.setState(s => ({ orchestrator: { ...s.orchestrator, status: { ...s.orchestrator.status, compile: 'done' }, running: false } }));
+    } catch (e) {
+      this.addLog('orchestrator', 'ERROR → ' + (e.message || e));
+      this.setState(s => ({ orchestrator: { ...s.orchestrator, running: false } }));
+    }
+  }
+
+  renderVals() {
+    const active = this.state.activeTab;
+    const tabs = TABS.map(t => ({
+      id: t.id, label: t.label, kanji: t.kanji,
+      onSelect: () => this.setState({ activeTab: t.id }),
+      style: 'background:none;border:none;border-bottom:3px solid ' + (active === t.id ? TEAL : 'transparent') + ';padding:16px 20px;font-family:\'Bebas Neue\',sans-serif;font-size:19px;letter-spacing:0.04em;color:' + (active === t.id ? PAPER : 'rgba(239,233,220,0.5)') + ';cursor:pointer;transition:color .25s, border-color .25s;' + (active === t.id ? 'text-shadow:0 0 12px rgba(79,201,176,0.5);' : '')
+    }));
+
+    const runBtnStyle = (running) => 'font-family:\'IBM Plex Mono\',monospace;font-size:12px;letter-spacing:0.1em;padding:12px 22px;border:1px solid ' + (running ? 'rgba(239,233,220,0.25)' : TEAL) + ';background:none;color:' + (running ? 'rgba(239,233,220,0.4)' : TEAL) + ';cursor:' + (running ? 'default' : 'pointer') + ';';
+
+    // Pipeline
+    const p = this.state.pipeline;
+    const pipelineSteps = [
+      this.buildStep('FETCH', 'Query AniList by genre', p.status.fetch, false),
+      this.buildStep('FILTER', 'averageScore ≥ 70', p.status.filter, true),
+      this.buildStep('RANK', 'sort by score, desc', p.status.rank, true),
+      this.buildStep('SUMMARIZE', 'Claude writes the digest', p.status.summarize, true)
+    ];
+
+    // Router
+    const r = this.state.router;
+    const routerMediaLine = r.media ? ('"' + r.media.title.romaji + '" · genres: ' + r.media.genres.join(', ') + ' · score ' + r.media.averageScore) : '';
+    const routerClassifierStatus = r.status.classify;
+    const routerLanes = ROUTER_LANES.map(l => {
+      const isMatch = l.id === r.lane;
+      const status = isMatch ? r.status.agent : 'queued';
+      const kind = isMatch ? this.statusKind(status) : 'idle';
+      const labelMap = { queued: 'QUEUED', running: 'RUNNING…', streaming: 'STREAMING…', done: 'DONE' };
+      const colorMap = { queued: 'rgba(21,19,17,0.4)', running: TEAL, streaming: TEAL, done: HANKO };
+      return {
+        id: l.id, label: l.label,
+        style: this.nodeStyle(kind),
+        stamped: isMatch && status === 'done',
+        statusLabel: isMatch ? labelMap[status] : 'QUEUED',
+        statusRowStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;letter-spacing:0.06em;margin-top:8px;color:' + (isMatch ? colorMap[status] : colorMap.queued) + ';'
+      };
+    });
+
+    // Reflection
+    const rf = this.state.reflection;
+    const reflectionSteps = [
+      this.buildStep('DRAFT', 'Claude writes first pass', rf.status.draft, false),
+      this.buildStep('CRITIQUE', 'Claude reviews the draft', rf.status.critique, true),
+      this.buildStep('REVISE', 'Claude finalizes it', rf.status.revise, true)
+    ];
+
+    // Orchestrator
+    const o = this.state.orchestrator;
+    const orchestratorHubStatus = o.status.compile === 'done' ? 'done' : (o.status.compile === 'running' ? 'running' : (o.status.genre !== 'queued' ? 'running' : 'queued'));
+    const orchestratorLabelMap = { queued: 'QUEUED', running: 'RUNNING…', streaming: 'STREAMING…', done: 'DONE' };
+    const orchestratorColorMap = { queued: 'rgba(21,19,17,0.4)', running: TEAL, streaming: TEAL, done: HANKO };
+    const orchestratorWorkers = [
+      { label: 'GENRE WORKER', status: o.status.genre },
+      { label: 'SCORE WORKER', status: o.status.score },
+      { label: 'SYNOPSIS WORKER', status: o.status.synopsis }
+    ].map(d => ({
+      label: d.label,
+      style: this.nodeStyle(this.statusKind(d.status)),
+      stamped: d.status === 'done',
+      statusLabel: orchestratorLabelMap[d.status],
+      statusRowStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;letter-spacing:0.06em;margin-top:8px;color:' + orchestratorColorMap[d.status] + ';'
+    }));
+
+    return {
+      tabs,
+      isPipeline: active === 'pipeline', isRouter: active === 'router', isReflection: active === 'reflection', isOrchestrator: active === 'orchestrator',
+      genreOptions: GENRES,
+      pipeline: p,
+      onGenreChange: (e) => this.setState(s => ({ pipeline: { ...s.pipeline, genre: e.target.value } })),
+      runPipelineHandler: () => this.runPipeline(),
+      pipelineRunStyle: runBtnStyle(p.running),
+      pipelineRunLabel: p.running ? 'RUNNING…' : 'RUN PIPELINE',
+      pipelineSteps,
+      pipelineLog: this.state.log.filter(e => e.tag === 'pipeline').slice(-10),
+
+      router: r,
+      onRouterQueryChange: (e) => this.setState(s => ({ router: { ...s.router, query: e.target.value } })),
+      onRouterKeyDown: (e) => { if (e.key === 'Enter') this.runRouter(); },
+      runRouterHandler: () => this.runRouter(),
+      routerRunStyle: runBtnStyle(r.running),
+      routerRunLabel: r.running ? 'RUNNING…' : 'RUN ROUTER',
+      routerMedia: !!r.media,
+      routerMediaLine,
+      routerClassifierStyle: this.nodeStyle(this.statusKind(routerClassifierStatus)) + 'text-align:center;',
+      routerClassifierStatusLabel: { queued: 'QUEUED', running: 'RUNNING…', streaming: 'STREAMING…', done: 'DONE' }[routerClassifierStatus],
+      routerClassifierStatusStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;letter-spacing:0.06em;margin-top:8px;color:' + ({ queued: 'rgba(21,19,17,0.4)', running: TEAL, streaming: TEAL, done: HANKO }[routerClassifierStatus]) + ';',
+      routerLanes,
+      routerLog: this.state.log.filter(e => e.tag === 'router').slice(-10),
+
+      reflection: rf,
+      onReflectionTitleChange: (e) => this.setState(s => ({ reflection: { ...s.reflection, title: e.target.value } })),
+      onReflectionKeyDown: (e) => { if (e.key === 'Enter') this.runReflection(); },
+      runReflectionHandler: () => this.runReflection(),
+      reflectionRunStyle: runBtnStyle(rf.running),
+      reflectionRunLabel: rf.running ? 'RUNNING…' : 'RUN REFLECTION',
+      reflectionSteps,
+      reflectionLog: this.state.log.filter(e => e.tag === 'reflection').slice(-14),
+
+      orchestrator: o,
+      onOrchestratorTitleChange: (e) => this.setState(s => ({ orchestrator: { ...s.orchestrator, title: e.target.value } })),
+      onOrchestratorKeyDown: (e) => { if (e.key === 'Enter') this.runOrchestrator(); },
+      runOrchestratorHandler: () => this.runOrchestrator(),
+      orchestratorRunStyle: runBtnStyle(o.running),
+      orchestratorRunLabel: o.running ? 'RUNNING…' : 'RUN ORCHESTRATOR',
+      orchestratorHubStyle: this.nodeStyle(this.statusKind(orchestratorHubStatus)) + 'text-align:center;',
+      orchestratorHubStatusLabel: orchestratorLabelMap[orchestratorHubStatus],
+      orchestratorHubStatusStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;letter-spacing:0.06em;margin-top:8px;color:' + orchestratorColorMap[orchestratorHubStatus] + ';',
+      orchestratorDone: o.status.compile === 'done',
+      orchestratorWorkers,
+      orchestratorLog: this.state.log.filter(e => e.tag === 'orchestrator').slice(-14)
+    };
+  }
+}
+
+</script>
+</body>
+</html>

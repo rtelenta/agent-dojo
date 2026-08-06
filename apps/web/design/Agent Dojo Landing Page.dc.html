@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="./image-slot.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    @keyframes tealPulse {
+      0%, 100% { box-shadow: 0 0 0 1px #4FC9B0, 0 0 18px rgba(79,201,176,0.35); }
+      50% { box-shadow: 0 0 0 1px #4FC9B0, 0 0 30px rgba(79,201,176,0.6); }
+    }
+    @keyframes hankoPop {
+      0% { transform: scale(0.4) rotate(-9deg); opacity: 0; }
+      55% { transform: scale(1.18) rotate(-9deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-9deg); opacity: 1; }
+    }
+    a { color: #4FC9B0; }
+    a:hover { color: #EFE9DC; }
+  </style>
+</helmet>
+
+<div style="background:repeating-radial-gradient(circle at 1px 1px, rgba(239,233,220,0.05) 1px, transparent 1.6px) 0 0/14px 14px, #151311;color:#EFE9DC;min-height:100vh;font-family:'IBM Plex Sans',sans-serif;overflow-x:hidden;">
+
+  <section style="padding:96px 32px 64px;text-align:center;position:relative;overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;position:relative;z-index:1;">
+    <image-slot id="hero-guardian-left" style="width:150px;height:440px;flex-shrink:0;" shape="rect" placeholder="dojo guardian — character art"></image-slot>
+    <div style="flex:1;min-width:280px;max-width:760px;">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.28em;color:rgba(239,233,220,0.55);margin-bottom:18px;">AI AGENT PATTERNS · DEMONSTRATED ON ANIME DATA</div>
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(64px,12vw,168px);line-height:0.9;letter-spacing:0.01em;margin:0;">AGENT DOJO</h1>
+    <p style="max-width:560px;margin:26px auto 0;font-size:17px;line-height:1.6;color:rgba(239,233,220,0.75);">Four canonical agent architectures — pipeline, router, reflection, and orchestrator-workers — each walked through step by step against real anime metadata.</p>
+    <sc-if value="{{ apiNoteVisible }}" hint-placeholder-val="{{ true }}">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;color:rgba(79,201,176,0.85);margin-top:14px;">DATA SOURCE: AniList GraphQL API</div>
+    </sc-if>
+
+    <div style="margin-top:80px;display:flex;flex-direction:column;align-items:center;">
+      <div style="width:min(760px,90vw);height:5px;background:#EFE9DC;"></div>
+      <div style="display:flex;gap:56px;flex-wrap:wrap;justify-content:center;">
+        <sc-for list="{{ heroPatterns }}" as="p" hint-placeholder-count="4">
+          <a href="{{ p.href }}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:2px;height:38px;background:rgba(239,233,220,0.35);"></div>
+            <div style="background:#EFE9DC;color:#151311;width:112px;min-height:280px;padding:20px 10px;border:1px solid rgba(21,19,17,0.18);display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:border-color .25s, box-shadow .25s;" style-hover="border-color:#4FC9B0;box-shadow:0 0 22px rgba(79,201,176,0.35);">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;color:rgba(21,19,17,0.55);">{{ p.num }}</span>
+              <span style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.04em;writing-mode:vertical-rl;text-orientation:mixed;margin:14px 0;">{{ p.name }}</span>
+              <span style="font-size:11px;line-height:1.35;text-align:center;color:rgba(21,19,17,0.6);">{{ p.tagline }}</span>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+    </div>
+    <image-slot id="hero-guardian-right" style="width:150px;height:440px;flex-shrink:0;" shape="rect" placeholder="dojo guardian — character art"></image-slot>
+    </div>
+  </section>
+
+  <section style="border-top:1px solid rgba(239,233,220,0.16);padding:56px 32px;">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;">
+      <div style="padding:0 28px 0 0;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em;margin-bottom:10px;">DATA</div>
+        <p style="font-size:14px;line-height:1.65;color:rgba(239,233,220,0.7);margin:0;">Every demo below is built from AniList's public GraphQL API — titles, genres, scores, synopses, and airing status across roughly 500,000 anime and manga entries.</p>
+      </div>
+      <div style="padding:0 28px;border-left:1px solid rgba(239,233,220,0.16);">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em;margin-bottom:10px;">PATTERNS</div>
+        <p style="font-size:14px;line-height:1.65;color:rgba(239,233,220,0.7);margin:0;">Four canonical agent architectures, each solving a different task: sequential pipelines, semantic routing, self-reflection loops, and orchestrator/worker fan-out.</p>
+      </div>
+      <div style="padding:0 0 0 28px;border-left:1px solid rgba(239,233,220,0.16);">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em;margin-bottom:10px;">THIS PAGE</div>
+        <p style="font-size:14px;line-height:1.65;color:rgba(239,233,220,0.7);margin:0;">Diagrams below replay sample execution traces at reduced speed. Router is fully interactive — pick a title and watch it get classified and routed live.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pipeline" style="border-top:1px solid rgba(239,233,220,0.16);padding:88px 32px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-40px;right:-20px;font-size:clamp(200px,26vw,360px);font-family:serif;color:#EFE9DC;opacity:0.045;line-height:1;pointer-events:none;z-index:0;">順</div>
+    <div style="max-width:1160px;margin:0 auto;position:relative;z-index:1;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">01 · [ LINEAR CHAIN ]</div>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px;">
+        <image-slot id="avatar-pipeline" style="width:64px;height:64px;flex-shrink:0;" shape="rect" placeholder="agent icon"></image-slot>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,72px);margin:0;letter-spacing:0.01em;">PIPELINE</h2>
+      </div>
+      <p style="max-width:600px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 24px;">A fixed sequence of steps, each consuming the previous step's output. No branching, no retries — the same chain runs every time.</p>
+      <a href="./Canvas.dc.html?tab=pipeline" style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#EFE9DC;border:1px solid rgba(239,233,220,0.4);padding:10px 18px;text-decoration:none;margin-bottom:48px;transition:border-color .25s,color .25s;" style-hover="border-color:#4FC9B0;color:#4FC9B0;">OPEN PIPELINE DEMO →</a>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:48px;">
+        <div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">BEST FOR</div><div style="font-size:14px;margin-top:4px;">Deterministic, ordered tasks with no branching logic.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">EXAMPLE</div><div style="font-size:14px;margin-top:4px;">Nightly digest of top-rated seasonal anime.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);border-bottom:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">LATENCY</div><div style="font-size:14px;margin-top:4px;">Predictable — cost scales linearly with steps.</div></div>
+        </div>
+        <div style="border:1px solid rgba(239,233,220,0.16);padding:32px;position:relative;">
+          <div style="position:absolute;top:12px;right:16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.4);">SIMULATED RUN · SAMPLE ANILIST RECORDS</div>
+          <div style="display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin-top:20px;">
+            <sc-for list="{{ pipelineSteps }}" as="s" hint-placeholder-count="4">
+              <sc-if value="{{ s.hasConnector }}" hint-placeholder-val="{{ false }}">
+                <div style="align-self:center;color:rgba(239,233,220,0.35);font-family:'IBM Plex Mono',monospace;">→</div>
+              </sc-if>
+              <div style="{{ s.style }}">
+                <sc-if value="{{ s.stamped }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+                </sc-if>
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">{{ s.label }}</div>
+                <div style="font-size:11.5px;line-height:1.4;color:rgba(21,19,17,0.65);margin-top:6px;">{{ s.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="router" style="border-top:1px solid rgba(239,233,220,0.16);padding:88px 32px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-40px;right:-20px;font-size:clamp(200px,26vw,360px);font-family:serif;color:#EFE9DC;opacity:0.045;line-height:1;pointer-events:none;z-index:0;">分</div>
+    <div style="max-width:1160px;margin:0 auto;position:relative;z-index:1;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">02 · [ CLASSIFY & DISPATCH — INTERACTIVE ]</div>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px;">
+        <image-slot id="avatar-router" style="width:64px;height:64px;flex-shrink:0;" shape="rect" placeholder="agent icon"></image-slot>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,72px);margin:0;letter-spacing:0.01em;">ROUTER</h2>
+      </div>
+      <p style="max-width:600px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 24px;">A classifier inspects the input and dispatches it to one of several specialist agents. Pick a title below to run it.</p>
+      <a href="./Canvas.dc.html?tab=router" style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#EFE9DC;border:1px solid rgba(239,233,220,0.4);padding:10px 18px;text-decoration:none;margin-bottom:32px;transition:border-color .25s,color .25s;" style-hover="border-color:#4FC9B0;color:#4FC9B0;">OPEN ROUTER DEMO →</a>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:48px;">
+        <div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">BEST FOR</div><div style="font-size:14px;margin-top:4px;">Classification before specialization.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">EXAMPLE</div><div style="font-size:14px;margin-top:4px;">Genre-aware recommendation routing.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);border-bottom:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">LATENCY</div><div style="font-size:14px;margin-top:4px;">One extra hop for the classifier.</div></div>
+        </div>
+        <div style="border:1px solid rgba(239,233,220,0.16);padding:32px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.04em;color:rgba(79,201,176,0.9);min-height:18px;margin-bottom:20px;">{{ routerPhaseText }}</div>
+
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.45);margin-bottom:8px;">SELECT A TITLE</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;">
+            <sc-for list="{{ routerTitles }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.onSelect }}" style="{{ t.style }}">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.03em;">{{ t.title }}</div>
+                <div style="font-size:11px;color:rgba(21,19,17,0.6);margin-top:4px;">{{ t.genre }}</div>
+              </button>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;justify-content:center;margin-bottom:24px;">
+            <div style="{{ routerClassifierStyle }}">
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.05em;">GENRE CLASSIFIER</div>
+            </div>
+          </div>
+
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.45);margin-bottom:8px;">SPECIALIST AGENTS</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+            <sc-for list="{{ routerLanes }}" as="l" hint-placeholder-count="4">
+              <div style="{{ l.style }}">
+                <sc-if value="{{ l.stamped }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+                </sc-if>
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.04em;">{{ l.label }}</div>
+                <sc-if value="{{ l.outputVisible }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:11.5px;line-height:1.45;color:rgba(21,19,17,0.7);margin-top:8px;">{{ l.output }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reflection" style="border-top:1px solid rgba(239,233,220,0.16);padding:88px 32px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-40px;right:-20px;font-size:clamp(200px,26vw,360px);font-family:serif;color:#EFE9DC;opacity:0.045;line-height:1;pointer-events:none;z-index:0;">省</div>
+    <div style="max-width:1160px;margin:0 auto;position:relative;z-index:1;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">03 · [ DRAFT / CRITIQUE LOOP ]</div>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px;">
+        <image-slot id="avatar-reflection" style="width:64px;height:64px;flex-shrink:0;" shape="rect" placeholder="agent icon"></image-slot>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,72px);margin:0;letter-spacing:0.01em;">REFLECTION</h2>
+      </div>
+      <p style="max-width:600px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 24px;">One agent drafts, a second critiques, and the loop repeats until the output clears a quality bar.</p>
+      <a href="./Canvas.dc.html?tab=reflection" style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#EFE9DC;border:1px solid rgba(239,233,220,0.4);padding:10px 18px;text-decoration:none;margin-bottom:48px;transition:border-color .25s,color .25s;" style-hover="border-color:#4FC9B0;color:#4FC9B0;">OPEN REFLECTION DEMO →</a>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:48px;">
+        <div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">BEST FOR</div><div style="font-size:14px;margin-top:4px;">Quality-sensitive generation tasks.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">EXAMPLE</div><div style="font-size:14px;margin-top:4px;">Spoiler-free synopsis rewriting.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);border-bottom:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">LATENCY</div><div style="font-size:14px;margin-top:4px;">Higher — trades speed for accuracy.</div></div>
+        </div>
+        <div style="border:1px solid rgba(239,233,220,0.16);padding:32px;position:relative;">
+          <div style="position:absolute;top:12px;right:16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.4);">SIMULATED RUN · SAMPLE ANILIST RECORDS</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(239,233,220,0.55);margin-bottom:20px;">Subject: Frieren: Beyond Journey's End · Pass {{ reflectionIteration }} of 3</div>
+          <div style="display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;">
+            <sc-for list="{{ reflectionSteps }}" as="s" hint-placeholder-count="3">
+              <sc-if value="{{ s.hasConnector }}" hint-placeholder-val="{{ false }}">
+                <div style="align-self:center;color:rgba(239,233,220,0.35);font-family:'IBM Plex Mono',monospace;">→</div>
+              </sc-if>
+              <div style="{{ s.style }}">
+                <sc-if value="{{ s.stamped }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+                </sc-if>
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">{{ s.label }}</div>
+                <div style="font-size:11.5px;line-height:1.4;color:rgba(21,19,17,0.65);margin-top:6px;">{{ s.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="orchestrator" style="border-top:1px solid rgba(239,233,220,0.16);padding:88px 32px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-40px;right:-20px;font-size:clamp(200px,26vw,360px);font-family:serif;color:#EFE9DC;opacity:0.045;line-height:1;pointer-events:none;z-index:0;">統</div>
+    <div style="max-width:1160px;margin:0 auto;position:relative;z-index:1;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:rgba(239,233,220,0.5);margin-bottom:10px;">04 · [ FAN-OUT / FAN-IN ]</div>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px;">
+        <image-slot id="avatar-orchestrator" style="width:64px;height:64px;flex-shrink:0;" shape="rect" placeholder="agent icon"></image-slot>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(36px,6vw,66px);margin:0;letter-spacing:0.01em;">ORCHESTRATOR–WORKERS</h2>
+      </div>
+      <p style="max-width:600px;font-size:15px;line-height:1.65;color:rgba(239,233,220,0.75);margin:0 0 24px;">An orchestrator splits a task across parallel workers, then compiles their results into a single report.</p>
+      <a href="./Canvas.dc.html?tab=orchestrator" style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#EFE9DC;border:1px solid rgba(239,233,220,0.4);padding:10px 18px;text-decoration:none;margin-bottom:48px;transition:border-color .25s,color .25s;" style-hover="border-color:#4FC9B0;color:#4FC9B0;">OPEN ORCHESTRATOR DEMO →</a>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:48px;">
+        <div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">BEST FOR</div><div style="font-size:14px;margin-top:4px;">Independent subtasks that can run in parallel.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">EXAMPLE</div><div style="font-size:14px;margin-top:4px;">Compiling a title's genre, score, and synopsis in one pass.</div></div>
+          <div style="border-top:1px solid rgba(239,233,220,0.16);border-bottom:1px solid rgba(239,233,220,0.16);padding:14px 0;"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">LATENCY</div><div style="font-size:14px;margin-top:4px;">Bounded by the slowest worker.</div></div>
+        </div>
+        <div style="border:1px solid rgba(239,233,220,0.16);padding:32px;position:relative;">
+          <div style="position:absolute;top:12px;right:16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(239,233,220,0.4);">SIMULATED RUN · SAMPLE ANILIST RECORDS</div>
+          <div style="display:flex;flex-direction:column;align-items:center;margin-top:20px;">
+            <div style="{{ orchestratorHubStyle }}">
+              <sc-if value="{{ orchestratorDone }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+              </sc-if>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.05em;">ORCHESTRATOR</div>
+              <div style="font-size:11px;color:rgba(21,19,17,0.6);margin-top:4px;">Chainsaw Man</div>
+            </div>
+            <div style="width:1px;height:26px;background:rgba(239,233,220,0.3);"></div>
+            <div style="width:min(560px,100%);height:1px;background:rgba(239,233,220,0.3);"></div>
+            <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:26px;">
+              <sc-for list="{{ orchestratorWorkers }}" as="w" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                  <div style="width:1px;height:18px;background:rgba(239,233,220,0.3);"></div>
+                  <div style="{{ w.style }}">
+                    <sc-if value="{{ w.stamped }}" hint-placeholder-val="{{ false }}">
+                      <div style="position:absolute;top:-10px;right:-10px;background:#C1442C;color:#EFE9DC;font-size:13px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">完</div>
+                    </sc-if>
+                    <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.04em;">{{ w.label }}</div>
+                    <div style="font-size:11.5px;line-height:1.4;color:rgba(21,19,17,0.65);margin-top:6px;">{{ w.sub }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid rgba(239,233,220,0.16);padding:36px 32px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">AGENT DOJO — PATTERN DEMOS</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;color:rgba(239,233,220,0.5);">DATA VIA ANILIST GRAPHQL API</div>
+  </footer>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1440, &quot;height&quot;: 1200}, &quot;demoSpeed&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 1, &quot;tsType&quot;: &quot;number&quot;, &quot;min&quot;: 0.5, &quot;max&quot;: 2, &quot;step&quot;: 0.1, &quot;section&quot;: &quot;Behavior&quot;}, &quot;showApiNote&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Behavior&quot;}}">
+const INK = '#151311';
+const PAPER = '#EFE9DC';
+const HANKO = '#C1442C';
+const TEAL = '#4FC9B0';
+const HAIRLINE_ON_PAPER = 'rgba(21,19,17,0.18)';
+
+const NODE_BASE = 'background:' + PAPER + ';color:' + INK + ';border:1px solid ' + HAIRLINE_ON_PAPER + ';padding:14px 16px;min-width:150px;position:relative;transition:box-shadow .3s, border-color .3s;';
+
+const ROUTER_TITLES = [
+  { id: 'aot', title: 'Attack on Titan', genre: 'Action', lane: 'action' },
+  { id: 'yourname', title: 'Your Name.', genre: 'Romance', lane: 'romance' },
+  { id: 'onepiece', title: 'One Piece', genre: 'Adventure', lane: 'adventure' },
+  { id: 'deathnote', title: 'Death Note', genre: 'Thriller', lane: 'thriller' }
+];
+
+const ROUTER_LANES = [
+  { id: 'action', label: 'ACTION AGENT', output: 'Similar picks: Vinland Saga, Mob Psycho 100, Jujutsu Kaisen.' },
+  { id: 'romance', label: 'ROMANCE AGENT', output: 'Similar picks: Weathering With You, A Silent Voice, Toradora!.' },
+  { id: 'adventure', label: 'ADVENTURE AGENT', output: 'Similar picks: Hunter x Hunter, Made in Abyss, Fullmetal Alchemist.' },
+  { id: 'thriller', label: 'THRILLER AGENT', output: 'Similar picks: Monster, Erased, The Promised Neverland.' }
+];
+
+class Component extends DCLogic {
+  state = {
+    pipelineTick: 0,
+    reflectionTick: 0,
+    orchestratorTick: 0,
+    router: { selectedId: null, phase: 'idle' }
+  };
+
+  componentDidMount() {
+    const speed = this.props.demoSpeed || 1;
+    this._t1 = setInterval(() => this.setState(s => ({ pipelineTick: s.pipelineTick + 1 })), 900 / speed);
+    this._t2 = setInterval(() => this.setState(s => ({ reflectionTick: s.reflectionTick + 1 })), 1300 / speed);
+    this._t3 = setInterval(() => this.setState(s => ({ orchestratorTick: s.orchestratorTick + 1 })), 1100 / speed);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3);
+    clearTimeout(this._rt1); clearTimeout(this._rt2);
+  }
+
+  nodeStyle(kind) {
+    if (kind === 'active') return NODE_BASE + 'border-color:' + TEAL + ';animation: tealPulse 1.4s ease-in-out infinite;';
+    if (kind === 'done') return NODE_BASE + 'border-color:' + HANKO + ';';
+    return NODE_BASE;
+  }
+
+  selectRouterTitle(t) {
+    clearTimeout(this._rt1); clearTimeout(this._rt2);
+    this.setState({ router: { selectedId: t.id, phase: 'classifying' } });
+    this._rt1 = setTimeout(() => this.setState(s => ({ router: { ...s.router, phase: 'routing' } })), 500 / (this.props.demoSpeed || 1));
+    this._rt2 = setTimeout(() => this.setState(s => ({ router: { ...s.router, phase: 'done' } })), 1300 / (this.props.demoSpeed || 1));
+  }
+
+  renderVals() {
+    const heroPatterns = [
+      { id: 'pipeline', num: '01', name: 'PIPELINE', tagline: 'Fetch → filter → rank → summarize', href: '#pipeline' },
+      { id: 'router', num: '02', name: 'ROUTER', tagline: 'Classify, then dispatch', href: '#router' },
+      { id: 'reflection', num: '03', name: 'REFLECTION', tagline: 'Draft, critique, revise', href: '#reflection' },
+      { id: 'orchestrator', num: '04', name: 'ORCHESTRATOR', tagline: 'Fan out, then compile', href: '#orchestrator' }
+    ];
+
+    // Pipeline: 4 steps, cycle length 6 (2 hold ticks in the done state)
+    const pipelineDefs = [
+      { label: 'FETCH', sub: 'Query AniList: seasonal anime, 2026' },
+      { label: 'FILTER', sub: 'meanScore ≥ 75, status: FINISHED' },
+      { label: 'RANK', sub: 'sort by popularity, desc' },
+      { label: 'SUMMARIZE', sub: 'generate a 5-title digest' }
+    ];
+    const pPhase = this.state.pipelineTick % 6;
+    const pipelineSteps = pipelineDefs.map((d, i) => {
+      const kind = pPhase >= 4 ? 'done' : (i === pPhase ? 'active' : (i < pPhase ? 'done' : 'idle'));
+      return { label: d.label, sub: d.sub, style: this.nodeStyle(kind), stamped: kind === 'done', hasConnector: i > 0 };
+    });
+
+    // Reflection: 3 steps (draft/critique/revise), cycle length 5
+    const reflectionDefs = [
+      { label: 'DRAFT', sub: 'Write a blurb for the subject' },
+      { label: 'CRITIQUE', sub: 'Check tone, spoilers, length' },
+      { label: 'REVISE', sub: 'Incorporate the feedback' }
+    ];
+    const rPhase = this.state.reflectionTick % 5;
+    const reflectionSteps = reflectionDefs.map((d, i) => {
+      const kind = rPhase >= 3 ? 'done' : (i === rPhase ? 'active' : (i < rPhase ? 'done' : 'idle'));
+      return { label: d.label, sub: d.sub, style: this.nodeStyle(kind), stamped: kind === 'done', hasConnector: i > 0 };
+    });
+    const reflectionIteration = (Math.floor(this.state.reflectionTick / 5) % 3) + 1;
+
+    // Orchestrator: phase 0 dispatch, 1 workers parallel, 2 converge, 3-4 done hold
+    const oPhase = this.state.orchestratorTick % 5;
+    const hubKind = oPhase === 0 || oPhase === 2 ? 'active' : (oPhase >= 3 ? 'done' : 'idle');
+    const workerKind = oPhase === 1 ? 'active' : (oPhase >= 3 ? 'done' : 'idle');
+    const orchestratorHubStyle = this.nodeStyle(hubKind);
+    const orchestratorDone = oPhase >= 3;
+    const orchestratorWorkers = [
+      { label: 'GENRE WORKER', sub: 'Action, Dark Fantasy' },
+      { label: 'SCORE WORKER', sub: 'meanScore 86 / 100' },
+      { label: 'SYNOPSIS WORKER', sub: '2-sentence summary' }
+    ].map(d => ({ label: d.label, sub: d.sub, style: this.nodeStyle(workerKind), stamped: workerKind === 'done' }));
+
+    // Router (interactive)
+    const router = this.state.router;
+    const selectedTitle = ROUTER_TITLES.find(t => t.id === router.selectedId);
+    const matchedLane = selectedTitle ? selectedTitle.lane : null;
+    const routerTitles = ROUTER_TITLES.map(t => {
+      const isSel = router.selectedId === t.id && router.phase !== 'idle';
+      return {
+        id: t.id, title: t.title, genre: t.genre,
+        style: this.nodeStyle(isSel ? 'active' : 'idle') + 'cursor:pointer;text-align:left;border-width:1px;font:inherit;',
+        onSelect: () => this.selectRouterTitle(t)
+      };
+    });
+    const classifierActive = router.phase === 'classifying' || router.phase === 'routing';
+    const routerClassifierStyle = this.nodeStyle(classifierActive ? 'active' : 'idle') + 'text-align:center;';
+    const routerLanes = ROUTER_LANES.map(l => {
+      const isMatch = l.id === matchedLane;
+      const kind = isMatch && router.phase === 'routing' ? 'active' : (isMatch && router.phase === 'done' ? 'done' : 'idle');
+      return {
+        id: l.id, label: l.label,
+        style: this.nodeStyle(kind),
+        stamped: kind === 'done',
+        outputVisible: kind === 'done',
+        output: l.output
+      };
+    });
+    const phaseTextMap = {
+      idle: 'Select a title to route.',
+      classifying: 'Classifying genre…',
+      routing: 'Routing to specialist agent…',
+      done: 'Routed. Output below.'
+    };
+    const routerPhaseText = phaseTextMap[router.phase];
+
+    return {
+      apiNoteVisible: this.props.showApiNote ?? true,
+      heroPatterns,
+      pipelineSteps,
+      reflectionSteps, reflectionIteration,
+      orchestratorHubStyle, orchestratorDone, orchestratorWorkers,
+      routerTitles, routerClassifierStyle, routerLanes, routerPhaseText
+    };
+  }
+}
+
+</script>
+</body>
+</html>
