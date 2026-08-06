@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -26,13 +29,23 @@ export const metadata: Metadata = {
     "AI agent pattern demos — Pipeline, Router, Reflection, and Orchestrator-Workers, demonstrated live against real anime data.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${bebasNeue.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <div className="flex justify-end p-4">
+            <LocaleSwitcher />
+          </div>
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }
