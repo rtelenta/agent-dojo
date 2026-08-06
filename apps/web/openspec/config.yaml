@@ -1,0 +1,178 @@
+schema: spec-driven
+
+context: |
+  ## Project
+  Agent Dojo — a technical portfolio piece showcasing 4 AI agent patterns
+  (Pipeline, Router, Reflection, Orchestrator-Workers) as live, interactive
+  demos that visualize AI reasoning in real time.
+
+  This repo (`apps/web`) is the frontend only. The actual agent
+  orchestration/reasoning backend lives in a separate project and is
+  consumed over REST — the exact contract (routes, payload shapes) is not
+  finalized yet. Do not invent specific endpoints or payload shapes in
+  specs/designs; flag the backend contract as an open decision until the
+  user confirms it for that change.
+
+  No authentication in this project — it's a public showcase, single
+  audience, nothing to gate.
+
+  ## Internationalization
+  English is the primary language; Spanish is the secondary language.
+  The i18n approach/library (next-intl vs. a hand-rolled t() + JSON
+  dictionary, routing strategy, etc.) has not been decided yet. The first
+  change that touches i18n must propose and settle this — don't assume a
+  library in unrelated proposals.
+
+  ## Next.js version warning
+  This project pins a Next.js version with breaking changes vs. training
+  data. Before writing any Next.js-specific code (routing, data fetching,
+  metadata, etc.), read the relevant guide under
+  `node_modules/next/dist/docs/` and heed deprecation notices — see
+  `AGENTS.md` at the repo root.
+
+  ## Tech stack
+  - Runtime / package manager: Bun
+  - Framework: Next.js 16 (App Router) + React 19
+  - Language: TypeScript (strict mode — no `any`, no unchecked casts)
+  - Styling: Tailwind CSS v4
+  - Data fetching: TanStack Query (React Query) for all client-side calls
+    — both the AniList GraphQL API and, later, the backend REST API
+  - Animation: Framer Motion (`motion/react`) for the pattern demos'
+    phase/state-machine transitions (node active→done states, staggered
+    reveals, `AnimatePresence` for step-by-step demo reveals) — these need
+    orchestration and exit animations that plain CSS transitions handle
+    poorly. Plain Tailwind CSS transitions for simple, non-orchestrated
+    micro-interactions (hover/focus states, color changes) — don't reach
+    for Framer Motion there, it's overkill
+  - No component library (no shadcn/ui, no Radix) — UI is a fully custom
+    design system, see "Design system" below
+  - No database, no ORM, no auth library — this app holds no persistent
+    state and no user accounts
+
+  ## Design system
+  Source of truth: `design/HANDOFF.md` and `design/README.md`.
+  - Palette: ink `#151311`, paper `#EFE9DC`, hanko red `#C1442C`
+    (completion states only), teal `#4FC9B0` (active states only)
+  - Type: display/headings in Bebas Neue, body in IBM Plex Sans, mono
+    accents in IBM Plex Mono
+  - No border-radius anywhere. Section dividers are 1px hairlines
+    ("manga gutter"), never cards or box-shadows
+  - Primitives (buttons, chips, etc.) are hand-built to these tokens, not
+    pulled from a component library
+
+  ## Folder structure
+  Generic shared code (no business logic):
+  - `components/` — reusable design-system primitives (buttons, chips,
+    section dividers) built to the tokens above, plus `PatternSection`
+    (the shared meta+diagram shell all 4 pattern demos sit in)
+  - `hooks/` — reusable hooks with no pattern-specific logic (e.g.
+    `useReducedMotion`, `useInterval`)
+  - `utils/` — reusable utilities (e.g. the shared AniList GraphQL
+    client/fetch wrapper)
+
+  Business logic lives in `features/<domain>/`. Each of the 4 agent
+  patterns is its own domain, plus a `landing` domain for page
+  composition:
+  - `features/landing/pages/` — `HomePage`, the real content behind
+    `app/page.tsx`'s thin shell (composes `Hero`, `HowItWorks`, the 4
+    `PatternSection` instances, `Footer`)
+  - `features/landing/components/` — `Hero`, `HowItWorks`, `Footer`
+    (page-level, not reused outside the landing page)
+  - `features/pipeline/components/` — `PipelineDiagram`
+  - `features/pipeline/hooks/` — `usePipelineCycle` (auto-cycling phase
+    state machine, ported from the prototype's `setInterval` timer; the
+    AniList fetch lives inside this hook per the hook convention below)
+  - `features/router/components/` — `RouterDemo`
+  - `features/router/hooks/` — `useRouterDemo` (user-triggered state
+    machine: idle → classifying → routing → done, ported from the
+    prototype's `setTimeout` chain, with cleanup on unmount/reselect)
+  - `features/reflection/components/` — `ReflectionDiagram`
+  - `features/reflection/hooks/` — `useReflectionCycle` (draft/critique/
+    revise loop with iteration counter)
+  - `features/orchestrator/components/` — `OrchestratorDiagram`
+  - `features/orchestrator/hooks/` — `useOrchestratorCycle` (hub +
+    parallel workers, converge/done phases)
+
+  Next.js `app/` folder is routing-only. Every page file is a thin shell:
+  ```ts
+  // app/page.tsx
+  export default function Home() {
+    return <HomePage />;
+  }
+  ```
+  All real content/logic lives in the corresponding `features/` page
+  component.
+
+  Business hook convention — the async fn (AniList fetch, later backend
+  fetch) lives inside the hook, not outside:
+  ```ts
+  // features/router/hooks/useRouterDemo.ts
+  export function useRouterDemo() {
+    const query = useQuery({
+      queryKey: ["router-demo", title],
+      queryFn: async () => { ... } // AniList fetch here
+    });
+    return query;
+  }
+  ```
+
+  ## Code style
+  - TypeScript strict: `strict: true`, no `any`, prefer `unknown` + type
+    narrowing
+  - Functional components only, no class components
+  - Server Components by default; `"use client"` only when interactivity
+    (state, effects, event handlers) requires it
+  - Named exports everywhere; no default exports except Next.js page
+    components
+  - Conventional Commits: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`,
+    `test:`
+  - No hardcoded UI copy once i18n is in place — all user-facing text
+    must go through whatever translation mechanism the i18n decision
+    settles on
+  - No comments unless the WHY is non-obvious
+
+  ## Out of scope
+  - Authentication of any kind
+  - A database or server-side persistence in this repo
+  - Finalizing the backend REST contract or the i18n library/approach
+    outside of a change specifically scoped to decide them
+
+rules:
+  proposal:
+    - Always include a "Non-goals" section to keep scope tight
+    - State whether the change needs data from AniList, the (unfinalized)
+      backend REST API, or is purely presentational/static
+    - If the change touches the backend integration, explicitly flag that
+      the contract is undecided rather than assuming routes or payloads
+    - If the change touches i18n, explicitly flag that the
+      library/approach is undecided rather than assuming one
+    - Keep proposals under 400 words
+  design:
+    - Show the TanStack Query hook signature for any new data fetch
+      (query key, fetcher, consumer component)
+    - Describe how the new/changed UI maps to existing design tokens
+      (`design/HANDOFF.md`) — no ad hoc colors, radii, or fonts
+    - For animated/state-machine components, describe the phases and
+      whether the cycle is auto-advancing or user-triggered
+    - For any animation, state whether it uses Framer Motion or a plain
+      CSS transition, and justify Framer Motion only for orchestrated
+      cases (staggered reveals, `AnimatePresence` exit animations,
+      spring-based phase transitions) — simple state changes get CSS
+    - Note any Next.js APIs used that may differ from stock Next.js —
+      cite the relevant `node_modules/next/dist/docs/` page
+  tasks:
+    - Keep tasks small and concrete: a task should do one thing and
+      nothing more
+    - Each task must be a single concern: one component, one hook, one
+      data fetch, etc.
+    - Place new code per the folder structure convention: generic/
+      reusable code in `components/` `hooks/` `utils/`, pattern-specific
+      logic in `features/<pattern>/`, page composition in
+      `features/landing/`
+    - Tasks that add English copy must also account for the Spanish
+      counterpart once the i18n mechanism exists (or flag it as
+      deferred if i18n isn't wired up yet)
+    - Order tasks so the app stays runnable/visually coherent after each
+      one (data/state → component → styling/animation)
+    - Never mix data-fetching logic and presentational component work in
+      the same task
