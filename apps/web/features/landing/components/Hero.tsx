@@ -1,4 +1,7 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import Eris from "@/app/assets/eris.png";
+import Nina from "@/app/assets/nina.png";
 import { EyebrowLabel } from "@/components/EyebrowLabel";
 import { HangingScrollLink } from "./HangingScrollLink";
 
@@ -11,6 +14,13 @@ export async function Hero() {
   return (
     <section className="relative overflow-hidden px-8 pt-24 pb-16 text-center">
       <div className="relative z-10 flex flex-wrap items-center justify-center gap-7">
+        <Image
+          src={Eris}
+          alt="Eris, dojo guardian"
+          width={150}
+          height={440}
+          className="hidden shrink-0 lg:block"
+        />
         <div className="min-w-[280px] max-w-[760px] flex-1">
           <EyebrowLabel variant="hero" className="mb-[18px]">
             {t("kicker")}
@@ -40,6 +50,13 @@ export async function Hero() {
             </div>
           </div>
         </div>
+        <Image
+          src={Nina}
+          alt="Nina, dojo guardian"
+          width={150}
+          height={440}
+          className="hidden shrink-0 lg:block"
+        />
       </div>
     </section>
   );
