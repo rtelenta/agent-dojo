@@ -1,0 +1,47 @@
+## ADDED Requirements
+
+### Requirement: Tabbed canvas shell
+The `/demo` route SHALL render a sticky header with a back link to `/`, 4 tab buttons (kanji + label, one per pattern), and a "LIVE · ANILIST + CLAUDE" status indicator with a blinking dot, and SHALL show exactly one pattern's tab panel at a time below the header.
+
+#### Scenario: Selecting a tab shows only that pattern's panel
+- **WHEN** a visitor clicks the "ROUTER" tab
+- **THEN** the Router tab panel is shown and the other 3 panels are hidden, and the Router tab shows the active-tab styling (teal underline)
+
+### Requirement: Tab selectable via URL on load
+The initial active tab SHALL be determined by the `tab` query parameter (`pipeline` | `router` | `reflection` | `orchestrator`) when present and valid on page load, defaulting to `pipeline` otherwise.
+
+#### Scenario: Loading with a tab query param opens that tab
+- **WHEN** a visitor requests `/demo?tab=orchestrator`
+- **THEN** the Orchestrator tab panel is shown on first paint
+
+### Requirement: User-triggered run flow
+Each pattern's tab SHALL provide its input control(s) (a genre select for Pipeline, a text input for Router/Reflection/Orchestrator, Enter key also triggers), and a RUN button that is disabled while a run is in progress; clicking RUN (or pressing Enter in the input) SHALL start that pattern's run, transitioning its step nodes from QUEUED through RUNNING/STREAMING to DONE in the order defined for that pattern.
+
+#### Scenario: Running the Pipeline demo transitions all 4 steps to done
+- **WHEN** a visitor selects a genre and clicks "RUN PIPELINE"
+- **THEN** the FETCH, FILTER, RANK, and SUMMARIZE nodes each move from QUEUED to RUNNING/STREAMING to DONE with a hanko stamp, and the RUN button is disabled until the run finishes
+
+#### Scenario: RUN is disabled during an in-progress run
+- **WHEN** a run is already in progress for a pattern
+- **THEN** that pattern's RUN button is disabled and shows the running label until the run completes or errors
+
+### Requirement: Mocked data and mocked AI, no real network calls
+All AniList-shaped data used by the demos SHALL come from mock async functions (via TanStack Query), and all AI-generated text SHALL come from a mock language model streamed through the Vercel AI SDK; no demo run SHALL make a request to a real external AniList or LLM endpoint.
+
+#### Scenario: Running a demo makes no external network request
+- **WHEN** a visitor runs any of the 4 pattern demos
+- **THEN** no request is made to `graphql.anilist.co` or any real LLM provider — all data and generated text come from the app's own mock functions/route
+
+### Requirement: Execution trace log
+Each tab panel SHALL show an execution-trace log of timestamped transition entries for that pattern's tag, with AI-generated output revealed into its log entry incrementally (a typewriter effect, via the mock model's streamed response) rather than appearing all at once.
+
+#### Scenario: Trace log records transitions in order
+- **WHEN** a visitor runs the Router demo
+- **THEN** the trace log shows, in order, a SEARCH entry, a CLASSIFY entry, and an AGENT entry whose text streams in progressively rather than appearing instantly
+
+### Requirement: Run errors reset to idle
+If a run's mocked data lookup fails (e.g. no matching sample title), the pattern's trace log SHALL show an `ERROR →` entry with a message, and that pattern's state SHALL reset to idle so the visitor can retry.
+
+#### Scenario: Searching an unmatched title shows an error and resets
+- **WHEN** a visitor runs the Router demo with a title that doesn't match any sample record
+- **THEN** an `ERROR →` entry appears in the trace log and the RUN button becomes enabled again for another attempt

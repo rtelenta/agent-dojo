@@ -1,5 +1,124 @@
 {
-  "home": {
-    "placeholder": "Demostraciones de patrones de agentes de IA, próximamente."
+  "landing": {
+    "hero": {
+      "kicker": "PATRONES DE AGENTES DE IA · DEMOSTRADOS CON DATOS DE ANIME",
+      "subtitle": "Cuatro arquitecturas de agentes canónicas — pipeline, router, reflexión y orquestador-trabajadores — explicadas paso a paso con metadatos reales de anime.",
+      "apiNote": "FUENTE DE DATOS: API GRAPHQL DE ANILIST"
+    },
+    "howItWorks": {
+      "data": {
+        "title": "DATOS",
+        "body": "Cada demo a continuación se construye con la API pública GraphQL de AniList — títulos, géneros, puntuaciones, sinopsis y estado de emisión de casi 500.000 registros de anime y manga."
+      },
+      "patterns": {
+        "title": "PATRONES",
+        "body": "Cuatro arquitecturas de agentes canónicas, cada una resolviendo una tarea distinta: pipelines secuenciales, enrutamiento semántico, bucles de autorreflexión y reparto orquestador/trabajadores."
+      },
+      "thisPage": {
+        "title": "ESTA PÁGINA",
+        "body": "Los diagramas siguientes reproducen trazas de ejecución de muestra a velocidad reducida. El Router es totalmente interactivo — elige un título y míralo clasificarse y enrutarse en vivo."
+      }
+    },
+    "footer": {
+      "brand": "AGENT DOJO — DEMOS DE PATRONES",
+      "dataVia": "DATOS VÍA API GRAPHQL DE ANILIST"
+    },
+    "metaLabels": {
+      "bestFor": "IDEAL PARA",
+      "example": "EJEMPLO",
+      "latency": "LATENCIA"
+    },
+    "patterns": {
+      "pipeline": {
+        "num": "01",
+        "name": "PIPELINE",
+        "tagline": "Obtener → filtrar → clasificar → resumir",
+        "eyebrow": "01 · [ CADENA LINEAL ]",
+        "title": "PIPELINE",
+        "description": "Una secuencia fija de pasos, cada uno consumiendo la salida del anterior. Sin ramificaciones ni reintentos — la misma cadena se ejecuta siempre.",
+        "demoLink": "ABRIR DEMO DE PIPELINE →",
+        "bestFor": "Tareas deterministas y ordenadas sin lógica de ramificación.",
+        "example": "Resumen nocturno del anime mejor valorado de la temporada.",
+        "latency": "Predecible — el costo escala linealmente con los pasos."
+      },
+      "router": {
+        "num": "02",
+        "name": "ROUTER",
+        "tagline": "Clasificar y luego despachar",
+        "eyebrow": "02 · [ CLASIFICAR Y DESPACHAR — INTERACTIVO ]",
+        "title": "ROUTER",
+        "description": "Un clasificador examina la entrada y la despacha a uno de varios agentes especialistas. Elige un título abajo para ejecutarlo.",
+        "demoLink": "ABRIR DEMO DE ROUTER →",
+        "bestFor": "Clasificación antes de la especialización.",
+        "example": "Enrutamiento de recomendaciones según género.",
+        "latency": "Un salto adicional para el clasificador."
+      },
+      "reflection": {
+        "num": "03",
+        "name": "REFLECTION",
+        "tagline": "Redactar, criticar, revisar",
+        "eyebrow": "03 · [ BUCLE DE BORRADOR / CRÍTICA ]",
+        "title": "REFLECTION",
+        "description": "Un agente redacta, un segundo critica, y el bucle se repite hasta que el resultado supera un umbral de calidad.",
+        "demoLink": "ABRIR DEMO DE REFLECTION →",
+        "bestFor": "Tareas de generación sensibles a la calidad.",
+        "example": "Reescritura de sinopsis sin spoilers.",
+        "latency": "Mayor — sacrifica velocidad por precisión."
+      },
+      "orchestrator": {
+        "num": "04",
+        "name": "ORCHESTRATOR",
+        "tagline": "Repartir y luego compilar",
+        "eyebrow": "04 · [ REPARTO / COMPILACIÓN ]",
+        "title": "ORCHESTRATOR–WORKERS",
+        "description": "Un orquestador reparte una tarea entre trabajadores paralelos y luego compila sus resultados en un solo informe.",
+        "demoLink": "ABRIR DEMO DE ORCHESTRATOR →",
+        "bestFor": "Subtareas independientes que pueden ejecutarse en paralelo.",
+        "example": "Compilar el género, la puntuación y la sinopsis de un título en una sola pasada.",
+        "latency": "Limitado por el trabajador más lento."
+      }
+    }
+  },
+  "demo": {
+    "backLink": "← AGENT DOJO",
+    "liveStatus": "EN VIVO · DATOS Y IA SIMULADOS",
+    "traceLog": "TRAZA DE EJECUCIÓN",
+    "tabs": {
+      "pipeline": "PIPELINE",
+      "router": "ROUTER",
+      "reflection": "REFLECTION",
+      "orchestrator": "ORCHESTRATOR"
+    },
+    "pipeline": {
+      "eyebrow": "01 · [ CADENA LINEAL ]",
+      "title": "PIPELINE",
+      "intro": "Elige un género. Cada paso se ejecuta contra datos de muestra al estilo AniList — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
+      "runLabel": "EJECUTAR PIPELINE",
+      "runningLabel": "EJECUTANDO…"
+    },
+    "router": {
+      "eyebrow": "02 · [ CLASIFICAR Y DESPACHAR ]",
+      "title": "ROUTER",
+      "intro": "Escribe un título de anime. Se busca en datos de muestra al estilo AniList, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
+      "placeholder": "ej. Death Note",
+      "runLabel": "EJECUTAR ROUTER",
+      "runningLabel": "EJECUTANDO…"
+    },
+    "reflection": {
+      "eyebrow": "03 · [ BUCLE DE BORRADOR / CRÍTICA ]",
+      "title": "REFLECTION",
+      "intro": "Escribe un título de anime. Un modelo de lenguaje redacta un texto a partir de su sinopsis de muestra, critica su propio borrador y luego lo revisa.",
+      "placeholder": "ej. Frieren: Beyond Journey's End",
+      "runLabel": "EJECUTAR REFLECTION",
+      "runningLabel": "EJECUTANDO…"
+    },
+    "orchestrator": {
+      "eyebrow": "04 · [ REPARTO / COMPILACIÓN ]",
+      "title": "ORCHESTRATOR–WORKERS",
+      "intro": "Escribe un título de anime. Tres trabajadores se ejecutan en paralelo contra datos de muestra y un modelo de lenguaje, y luego el orquestador compila el informe.",
+      "placeholder": "ej. Chainsaw Man",
+      "runLabel": "EJECUTAR ORCHESTRATOR",
+      "runningLabel": "EJECUTANDO…"
+    }
   }
 }

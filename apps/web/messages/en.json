@@ -1,5 +1,124 @@
 {
-  "home": {
-    "placeholder": "AI agent pattern demos, coming soon."
+  "landing": {
+    "hero": {
+      "kicker": "AI AGENT PATTERNS · DEMONSTRATED ON ANIME DATA",
+      "subtitle": "Four canonical agent architectures — pipeline, router, reflection, and orchestrator-workers — each walked through step by step against real anime metadata.",
+      "apiNote": "DATA SOURCE: ANILIST GRAPHQL API"
+    },
+    "howItWorks": {
+      "data": {
+        "title": "DATA",
+        "body": "Every demo below is built from AniList's public GraphQL API — titles, genres, scores, synopses, and airing status across roughly 500,000 anime and manga entries."
+      },
+      "patterns": {
+        "title": "PATTERNS",
+        "body": "Four canonical agent architectures, each solving a different task: sequential pipelines, semantic routing, self-reflection loops, and orchestrator/worker fan-out."
+      },
+      "thisPage": {
+        "title": "THIS PAGE",
+        "body": "Diagrams below replay sample execution traces at reduced speed. Router is fully interactive — pick a title and watch it get classified and routed live."
+      }
+    },
+    "footer": {
+      "brand": "AGENT DOJO — PATTERN DEMOS",
+      "dataVia": "DATA VIA ANILIST GRAPHQL API"
+    },
+    "metaLabels": {
+      "bestFor": "BEST FOR",
+      "example": "EXAMPLE",
+      "latency": "LATENCY"
+    },
+    "patterns": {
+      "pipeline": {
+        "num": "01",
+        "name": "PIPELINE",
+        "tagline": "Fetch → filter → rank → summarize",
+        "eyebrow": "01 · [ LINEAR CHAIN ]",
+        "title": "PIPELINE",
+        "description": "A fixed sequence of steps, each consuming the previous step's output. No branching, no retries — the same chain runs every time.",
+        "demoLink": "OPEN PIPELINE DEMO →",
+        "bestFor": "Deterministic, ordered tasks with no branching logic.",
+        "example": "Nightly digest of top-rated seasonal anime.",
+        "latency": "Predictable — cost scales linearly with steps."
+      },
+      "router": {
+        "num": "02",
+        "name": "ROUTER",
+        "tagline": "Classify, then dispatch",
+        "eyebrow": "02 · [ CLASSIFY & DISPATCH — INTERACTIVE ]",
+        "title": "ROUTER",
+        "description": "A classifier inspects the input and dispatches it to one of several specialist agents. Pick a title below to run it.",
+        "demoLink": "OPEN ROUTER DEMO →",
+        "bestFor": "Classification before specialization.",
+        "example": "Genre-aware recommendation routing.",
+        "latency": "One extra hop for the classifier."
+      },
+      "reflection": {
+        "num": "03",
+        "name": "REFLECTION",
+        "tagline": "Draft, critique, revise",
+        "eyebrow": "03 · [ DRAFT / CRITIQUE LOOP ]",
+        "title": "REFLECTION",
+        "description": "One agent drafts, a second critiques, and the loop repeats until the output clears a quality bar.",
+        "demoLink": "OPEN REFLECTION DEMO →",
+        "bestFor": "Quality-sensitive generation tasks.",
+        "example": "Spoiler-free synopsis rewriting.",
+        "latency": "Higher — trades speed for accuracy."
+      },
+      "orchestrator": {
+        "num": "04",
+        "name": "ORCHESTRATOR",
+        "tagline": "Fan out, then compile",
+        "eyebrow": "04 · [ FAN-OUT / FAN-IN ]",
+        "title": "ORCHESTRATOR–WORKERS",
+        "description": "An orchestrator splits a task across parallel workers, then compiles their results into a single report.",
+        "demoLink": "OPEN ORCHESTRATOR DEMO →",
+        "bestFor": "Independent subtasks that can run in parallel.",
+        "example": "Compiling a title's genre, score, and synopsis in one pass.",
+        "latency": "Bounded by the slowest worker."
+      }
+    }
+  },
+  "demo": {
+    "backLink": "← AGENT DOJO",
+    "liveStatus": "LIVE · MOCK DATA + AI",
+    "traceLog": "EXECUTION TRACE",
+    "tabs": {
+      "pipeline": "PIPELINE",
+      "router": "ROUTER",
+      "reflection": "REFLECTION",
+      "orchestrator": "ORCHESTRATOR"
+    },
+    "pipeline": {
+      "eyebrow": "01 · [ LINEAR CHAIN ]",
+      "title": "PIPELINE",
+      "intro": "Pick a genre. Each step runs against AniList-style sample data — fetch, filter, rank, then a language model writes the digest.",
+      "runLabel": "RUN PIPELINE",
+      "runningLabel": "RUNNING…"
+    },
+    "router": {
+      "eyebrow": "02 · [ CLASSIFY & DISPATCH ]",
+      "title": "ROUTER",
+      "intro": "Type an anime title. It's looked up against AniList-style sample data, classified by its genres, then routed to a language-model-powered specialist agent.",
+      "placeholder": "e.g. Death Note",
+      "runLabel": "RUN ROUTER",
+      "runningLabel": "RUNNING…"
+    },
+    "reflection": {
+      "eyebrow": "03 · [ DRAFT / CRITIQUE LOOP ]",
+      "title": "REFLECTION",
+      "intro": "Type an anime title. A language model drafts a blurb from its sample synopsis, critiques its own draft, then revises it.",
+      "placeholder": "e.g. Frieren: Beyond Journey's End",
+      "runLabel": "RUN REFLECTION",
+      "runningLabel": "RUNNING…"
+    },
+    "orchestrator": {
+      "eyebrow": "04 · [ FAN-OUT / FAN-IN ]",
+      "title": "ORCHESTRATOR–WORKERS",
+      "intro": "Type an anime title. Three workers run in parallel against sample data and a language model, then the orchestrator compiles the report.",
+      "placeholder": "e.g. Chainsaw Man",
+      "runLabel": "RUN ORCHESTRATOR",
+      "runningLabel": "RUNNING…"
+    }
   }
 }
