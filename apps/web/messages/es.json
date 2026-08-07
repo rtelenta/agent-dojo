@@ -39,7 +39,8 @@
         "demoLink": "ABRIR DEMO DE PIPELINE →",
         "bestFor": "Tareas deterministas y ordenadas sin lógica de ramificación.",
         "example": "Resumen nocturno del anime mejor valorado de la temporada.",
-        "latency": "Predecible — el costo escala linealmente con los pasos."
+        "latency": "Predecible — el costo escala linealmente con los pasos.",
+        "avatarAlt": "Eris, la agente de Pipeline"
       },
       "router": {
         "num": "02",
@@ -51,7 +52,8 @@
         "demoLink": "ABRIR DEMO DE ROUTER →",
         "bestFor": "Clasificación antes de la especialización.",
         "example": "Enrutamiento de recomendaciones según género.",
-        "latency": "Un salto adicional para el clasificador."
+        "latency": "Un salto adicional para el clasificador.",
+        "avatarAlt": "Nina, la agente de Router"
       },
       "reflection": {
         "num": "03",
@@ -63,7 +65,8 @@
         "demoLink": "ABRIR DEMO DE REFLECTION →",
         "bestFor": "Tareas de generación sensibles a la calidad.",
         "example": "Reescritura de sinopsis sin spoilers.",
-        "latency": "Mayor — sacrifica velocidad por precisión."
+        "latency": "Mayor — sacrifica velocidad por precisión.",
+        "avatarAlt": "Eris, la agente de Reflection"
       },
       "orchestrator": {
         "num": "04",
@@ -75,7 +78,8 @@
         "demoLink": "ABRIR DEMO DE ORCHESTRATOR →",
         "bestFor": "Subtareas independientes que pueden ejecutarse en paralelo.",
         "example": "Compilar el género, la puntuación y la sinopsis de un título en una sola pasada.",
-        "latency": "Limitado por el trabajador más lento."
+        "latency": "Limitado por el trabajador más lento.",
+        "avatarAlt": "Nina, la agente de Orchestrator"
       }
     }
   },
@@ -94,7 +98,8 @@
       "title": "PIPELINE",
       "intro": "Elige un género. Cada paso se ejecuta contra datos de muestra al estilo AniList — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
       "runLabel": "EJECUTAR PIPELINE",
-      "runningLabel": "EJECUTANDO…"
+      "runningLabel": "EJECUTANDO…",
+      "avatarAlt": "Eris, la agente de Pipeline"
     },
     "router": {
       "eyebrow": "02 · [ CLASIFICAR Y DESPACHAR ]",
@@ -102,7 +107,8 @@
       "intro": "Escribe un título de anime. Se busca en datos de muestra al estilo AniList, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
       "placeholder": "ej. Death Note",
       "runLabel": "EJECUTAR ROUTER",
-      "runningLabel": "EJECUTANDO…"
+      "runningLabel": "EJECUTANDO…",
+      "avatarAlt": "Nina, la agente de Router"
     },
     "reflection": {
       "eyebrow": "03 · [ BUCLE DE BORRADOR / CRÍTICA ]",
@@ -110,7 +116,8 @@
       "intro": "Escribe un título de anime. Un modelo de lenguaje redacta un texto a partir de su sinopsis de muestra, critica su propio borrador y luego lo revisa.",
       "placeholder": "ej. Frieren: Beyond Journey's End",
       "runLabel": "EJECUTAR REFLECTION",
-      "runningLabel": "EJECUTANDO…"
+      "runningLabel": "EJECUTANDO…",
+      "avatarAlt": "Eris, la agente de Reflection"
     },
     "orchestrator": {
       "eyebrow": "04 · [ REPARTO / COMPILACIÓN ]",
@@ -118,7 +125,8 @@
       "intro": "Escribe un título de anime. Tres trabajadores se ejecutan en paralelo contra datos de muestra y un modelo de lenguaje, y luego el orquestador compila el informe.",
       "placeholder": "ej. Chainsaw Man",
       "runLabel": "EJECUTAR ORCHESTRATOR",
-      "runningLabel": "EJECUTANDO…"
+      "runningLabel": "EJECUTANDO…",
+      "avatarAlt": "Nina, la agente de Orchestrator"
     }
   }
 }

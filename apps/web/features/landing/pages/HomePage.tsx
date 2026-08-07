@@ -35,6 +35,8 @@ export async function HomePage() {
         id="pipeline"
         kanji="順"
         eyebrow={tPipeline("eyebrow")}
+        avatar="eris"
+        avatarAlt={tPipeline("avatarAlt")}
         title={tPipeline("title")}
         description={tPipeline("description")}
         demoHref="/demo?tab=pipeline"
@@ -48,6 +50,8 @@ export async function HomePage() {
         id="router"
         kanji="分"
         eyebrow={tRouter("eyebrow")}
+        avatar="nina"
+        avatarAlt={tRouter("avatarAlt")}
         title={tRouter("title")}
         description={tRouter("description")}
         demoHref="/demo?tab=router"
@@ -61,6 +65,8 @@ export async function HomePage() {
         id="reflection"
         kanji="省"
         eyebrow={tReflection("eyebrow")}
+        avatar="eris"
+        avatarAlt={tReflection("avatarAlt")}
         title={tReflection("title")}
         description={tReflection("description")}
         demoHref="/demo?tab=reflection"
@@ -74,6 +80,8 @@ export async function HomePage() {
         id="orchestrator"
         kanji="統"
         eyebrow={tOrchestrator("eyebrow")}
+        avatar="nina"
+        avatarAlt={tOrchestrator("avatarAlt")}
         title={tOrchestrator("title")}
         titleSize="long"
         description={tOrchestrator("description")}

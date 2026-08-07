@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { PatternNode } from "@/components/PatternNode";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
 import { ROUTER_LANES } from "../hooks/useRouterDemo";
@@ -19,9 +20,12 @@ export function RouterTab() {
       <div className="font-mono mb-2.5 text-xs tracking-[0.12em] text-paper/50">
         {tRouter("eyebrow")}
       </div>
-      <h2 className="font-display mb-4 text-[clamp(40px,6vw,80px)] tracking-[0.01em]">
-        {tRouter("title")}
-      </h2>
+      <div className="mb-4 flex items-center gap-5">
+        <AgentAvatar agent="nina" alt={tRouter("avatarAlt")} />
+        <h2 className="font-display text-[clamp(40px,6vw,80px)] tracking-[0.01em]">
+          {tRouter("title")}
+        </h2>
+      </div>
       <p className="font-sans mb-8 max-w-[640px] text-[15px] leading-[1.65] text-paper/75">
         {tRouter("intro")}
       </p>

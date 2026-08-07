@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { PatternNode, type NodeStatus } from "@/components/PatternNode";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
 import { useOrchestratorRun } from "../hooks/useOrchestratorRun";
@@ -35,9 +36,12 @@ export function OrchestratorTab() {
       <div className="font-mono mb-2.5 text-xs tracking-[0.12em] text-paper/50">
         {tOrchestrator("eyebrow")}
       </div>
-      <h2 className="font-display mb-4 text-[clamp(36px,6vw,72px)] tracking-[0.01em]">
-        {tOrchestrator("title")}
-      </h2>
+      <div className="mb-4 flex items-center gap-5">
+        <AgentAvatar agent="nina" alt={tOrchestrator("avatarAlt")} />
+        <h2 className="font-display text-[clamp(36px,6vw,72px)] tracking-[0.01em]">
+          {tOrchestrator("title")}
+        </h2>
+      </div>
       <p className="font-sans mb-8 max-w-[640px] text-[15px] leading-[1.65] text-paper/75">
         {tOrchestrator("intro")}
       </p>

@@ -39,7 +39,8 @@
         "demoLink": "OPEN PIPELINE DEMO →",
         "bestFor": "Deterministic, ordered tasks with no branching logic.",
         "example": "Nightly digest of top-rated seasonal anime.",
-        "latency": "Predictable — cost scales linearly with steps."
+        "latency": "Predictable — cost scales linearly with steps.",
+        "avatarAlt": "Eris, the Pipeline agent"
       },
       "router": {
         "num": "02",
@@ -51,7 +52,8 @@
         "demoLink": "OPEN ROUTER DEMO →",
         "bestFor": "Classification before specialization.",
         "example": "Genre-aware recommendation routing.",
-        "latency": "One extra hop for the classifier."
+        "latency": "One extra hop for the classifier.",
+        "avatarAlt": "Nina, the Router agent"
       },
       "reflection": {
         "num": "03",
@@ -63,7 +65,8 @@
         "demoLink": "OPEN REFLECTION DEMO →",
         "bestFor": "Quality-sensitive generation tasks.",
         "example": "Spoiler-free synopsis rewriting.",
-        "latency": "Higher — trades speed for accuracy."
+        "latency": "Higher — trades speed for accuracy.",
+        "avatarAlt": "Eris, the Reflection agent"
       },
       "orchestrator": {
         "num": "04",
@@ -75,7 +78,8 @@
         "demoLink": "OPEN ORCHESTRATOR DEMO →",
         "bestFor": "Independent subtasks that can run in parallel.",
         "example": "Compiling a title's genre, score, and synopsis in one pass.",
-        "latency": "Bounded by the slowest worker."
+        "latency": "Bounded by the slowest worker.",
+        "avatarAlt": "Nina, the Orchestrator agent"
       }
     }
   },
@@ -94,7 +98,8 @@
       "title": "PIPELINE",
       "intro": "Pick a genre. Each step runs against AniList-style sample data — fetch, filter, rank, then a language model writes the digest.",
       "runLabel": "RUN PIPELINE",
-      "runningLabel": "RUNNING…"
+      "runningLabel": "RUNNING…",
+      "avatarAlt": "Eris, the Pipeline agent"
     },
     "router": {
       "eyebrow": "02 · [ CLASSIFY & DISPATCH ]",
@@ -102,7 +107,8 @@
       "intro": "Type an anime title. It's looked up against AniList-style sample data, classified by its genres, then routed to a language-model-powered specialist agent.",
       "placeholder": "e.g. Death Note",
       "runLabel": "RUN ROUTER",
-      "runningLabel": "RUNNING…"
+      "runningLabel": "RUNNING…",
+      "avatarAlt": "Nina, the Router agent"
     },
     "reflection": {
       "eyebrow": "03 · [ DRAFT / CRITIQUE LOOP ]",
@@ -110,7 +116,8 @@
       "intro": "Type an anime title. A language model drafts a blurb from its sample synopsis, critiques its own draft, then revises it.",
       "placeholder": "e.g. Frieren: Beyond Journey's End",
       "runLabel": "RUN REFLECTION",
-      "runningLabel": "RUNNING…"
+      "runningLabel": "RUNNING…",
+      "avatarAlt": "Eris, the Reflection agent"
     },
     "orchestrator": {
       "eyebrow": "04 · [ FAN-OUT / FAN-IN ]",
@@ -118,7 +125,8 @@
       "intro": "Type an anime title. Three workers run in parallel against sample data and a language model, then the orchestrator compiles the report.",
       "placeholder": "e.g. Chainsaw Man",
       "runLabel": "RUN ORCHESTRATOR",
-      "runningLabel": "RUNNING…"
+      "runningLabel": "RUNNING…",
+      "avatarAlt": "Nina, the Orchestrator agent"
     }
   }
 }

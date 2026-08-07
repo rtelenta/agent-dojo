@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AgentAvatar } from "./AgentAvatar";
 import { EyebrowLabel } from "./EyebrowLabel";
 import { KanjiWatermark } from "./KanjiWatermark";
 
@@ -6,6 +7,8 @@ export function PatternSection({
   id,
   kanji,
   eyebrow,
+  avatar,
+  avatarAlt,
   title,
   titleSize = "default",
   description,
@@ -19,6 +22,8 @@ export function PatternSection({
   id: string;
   kanji: string;
   eyebrow: string;
+  avatar: "eris" | "nina";
+  avatarAlt: string;
   title: string;
   titleSize?: "default" | "long";
   description: string;
@@ -37,15 +42,18 @@ export function PatternSection({
       <KanjiWatermark glyph={kanji} />
       <div className="relative z-10 mx-auto max-w-[1160px]">
         <EyebrowLabel className="mb-2.5">{eyebrow}</EyebrowLabel>
-        <h2
-          className={`font-display mb-4 tracking-[0.01em] ${
-            titleSize === "long"
-              ? "text-[clamp(36px,6vw,66px)]"
-              : "text-[clamp(40px,6vw,72px)]"
-          }`}
-        >
-          {title}
-        </h2>
+        <div className="mb-4 flex items-center gap-5">
+          <AgentAvatar agent={avatar} alt={avatarAlt} />
+          <h2
+            className={`font-display tracking-[0.01em] ${
+              titleSize === "long"
+                ? "text-[clamp(36px,6vw,66px)]"
+                : "text-[clamp(40px,6vw,72px)]"
+            }`}
+          >
+            {title}
+          </h2>
+        </div>
         <p className="font-sans mb-6 max-w-[600px] text-[15px] leading-[1.65] text-paper/75">
           {description}
         </p>
