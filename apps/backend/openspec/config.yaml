@@ -114,7 +114,10 @@ context: |
     SQLAlchemy integration for vector columns, Alembic for migrations
   - Config/schemas: Pydantic v2 + `pydantic-settings`
   - Lint/format: `ruff`
-  - Tests: `pytest` + `pytest-asyncio` + `httpx.AsyncClient`
+  - No automated test suite — this is a solo portfolio project; correctness
+    is checked by running the service locally, not by a maintained test
+    suite. Don't scaffold `pytest`/`tests/` in any change unless explicitly
+    asked for.
 
   ## Folder structure
   Domain-driven layout — one folder per pattern:
@@ -129,9 +132,12 @@ context: |
     `app/patterns/reflection/`, `app/patterns/orchestrator/` — each
     holds that pattern's `graph.py` (LangGraph `StateGraph`),
     `router.py` (FastAPI `APIRouter`), and `schemas.py`
-  - `tests/` mirrors the `app/` tree
 
   ## Code style
+  - Don't add empty `__init__.py` files just to mark a package — Python
+    3.3+ implicit namespace packages make them optional. Only add one where
+    it actually does something (re-exports, `__all__`, package-level init
+    code).
   - Type-hinted throughout; no bare `Any`
   - Async all the way through (endpoints, DB calls, Ollama/LangChain
     calls) to match the async Postgres driver
@@ -176,13 +182,13 @@ rules:
       library, and vector dimensionality used
     - Call out any schema change as a new Alembic revision
   tasks:
-    - Keep tasks small and concrete: one graph node, one endpoint, one
+    - Keep tasks small and concrete — one graph node, one endpoint, one
       migration, etc. per task
     - Place new code per the folder structure convention
       (`app/patterns/<pattern>/`, `app/ingestion/`, `app/media/`,
       `app/core/`, `app/db/`)
     - Order tasks so the service stays runnable after each one
-      (schema/migration → ingestion/data → graph → endpoint → tests)
+      (schema/migration → ingestion/data → graph → endpoint)
     - A task that changes a pattern's response shape must note that a
       follow-up change is needed in the (separate) frontend to consume
       it, without implementing that change here
