@@ -61,7 +61,7 @@ export function useRouterRun() {
       setStatus({ ...IDLE_STATUS, search: "running" });
       setMedia(null);
       setLane(null);
-      addLog("router", `SEARCH → querying AniList for "${searchQuery}"`);
+      addLog("router", `SEARCH → querying sample data for "${searchQuery}"`);
 
       const found = await mockSearchMedia(searchQuery);
       addLog(

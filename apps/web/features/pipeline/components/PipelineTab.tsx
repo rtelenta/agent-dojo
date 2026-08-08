@@ -14,7 +14,7 @@ export function PipelineTab() {
   const { genre, setGenre, status, run, running } = usePipelineRun();
 
   const steps = [
-    { key: "fetch", label: "FETCH", sub: "Query AniList by genre" },
+    { key: "fetch", label: "FETCH", sub: "Query sample data by genre" },
     { key: "filter", label: "FILTER", sub: "averageScore ≥ 70" },
     { key: "rank", label: "RANK", sub: "sort by score, desc" },
     { key: "summarize", label: "SUMMARIZE", sub: "language model writes the digest" },

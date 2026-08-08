@@ -58,7 +58,7 @@ export function usePipelineRun() {
   const mutation = useMutation({
     mutationFn: async (selectedGenre: string) => {
       setStatus({ ...IDLE_STATUS, fetch: "running" });
-      addLog("pipeline", `FETCH → querying AniList for genre "${selectedGenre}"`);
+      addLog("pipeline", `FETCH → querying sample data for genre "${selectedGenre}"`);
       const list = await mockFetchByGenre(selectedGenre);
       addLog("pipeline", `FETCH → retrieved ${list.length} titles`);
       setStatus((s) => ({ ...s, fetch: "done", filter: "running" }));

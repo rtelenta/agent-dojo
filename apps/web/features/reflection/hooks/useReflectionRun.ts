@@ -39,7 +39,7 @@ export function useReflectionRun() {
   const mutation = useMutation({
     mutationFn: async (searchTitle: string) => {
       setStatus(IDLE_STATUS);
-      addLog("reflection", `FETCH → looking up "${searchTitle}" on AniList`);
+      addLog("reflection", `FETCH → looking up "${searchTitle}" in sample data`);
       const media = await mockSearchMedia(searchTitle);
       addLog("reflection", `FETCH → synopsis retrieved for "${media.title}"`);
       setStatus((s) => ({ ...s, draft: "streaming" }));

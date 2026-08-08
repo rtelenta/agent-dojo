@@ -57,7 +57,7 @@ The page SHALL render a footer with a hairline top border and the two mono attri
 
 #### Scenario: Footer renders attribution labels
 - **WHEN** a visitor scrolls to the bottom of `/`
-- **THEN** both "AGENT DOJO — PATTERN DEMOS" and "DATA VIA ANILIST GRAPHQL API" labels are visible
+- **THEN** both "AGENT DOJO — PATTERN DEMOS" and a generic data-attribution label that does not name AniList or GraphQL (e.g. "SAMPLE DATA · NO LIVE NETWORK CALLS") are visible
 
 ### Requirement: Hero character art
 The hero section SHALL render two character-art images flanking its centered content on viewports wide enough to fit them: Eris on the left and Nina on the right, each with descriptive alt text.

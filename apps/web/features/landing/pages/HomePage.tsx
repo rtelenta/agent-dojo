@@ -42,7 +42,7 @@ export async function HomePage() {
         demoHref="/demo?tab=pipeline"
         demoLabel={tPipeline("demoLink")}
         metaRows={await metaRowsFor("pipeline")}
-        panelTag="SIMULATED RUN · SAMPLE ANILIST RECORDS"
+        panelTag="SIMULATED RUN · SAMPLE DATA"
         diagram={<PipelineDiagram />}
       />
 
@@ -72,7 +72,7 @@ export async function HomePage() {
         demoHref="/demo?tab=reflection"
         demoLabel={tReflection("demoLink")}
         metaRows={await metaRowsFor("reflection")}
-        panelTag="SIMULATED RUN · SAMPLE ANILIST RECORDS"
+        panelTag="SIMULATED RUN · SAMPLE DATA"
         diagram={<ReflectionDiagram />}
       />
 
@@ -88,7 +88,7 @@ export async function HomePage() {
         demoHref="/demo?tab=orchestrator"
         demoLabel={tOrchestrator("demoLink")}
         metaRows={await metaRowsFor("orchestrator")}
-        panelTag="SIMULATED RUN · SAMPLE ANILIST RECORDS"
+        panelTag="SIMULATED RUN · SAMPLE DATA"
         diagram={<OrchestratorDiagram />}
       />
 

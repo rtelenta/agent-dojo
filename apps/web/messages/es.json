@@ -3,12 +3,12 @@
     "hero": {
       "kicker": "PATRONES DE AGENTES DE IA · DEMOSTRADOS CON DATOS DE ANIME",
       "subtitle": "Cuatro arquitecturas de agentes canónicas — pipeline, router, reflexión y orquestador-trabajadores — explicadas paso a paso con metadatos reales de anime.",
-      "apiNote": "FUENTE DE DATOS: API GRAPHQL DE ANILIST"
+      "apiNote": "FUENTE DE DATOS: DATOS DE MUESTRA SIMULADOS"
     },
     "howItWorks": {
       "data": {
         "title": "DATOS",
-        "body": "Cada demo a continuación se construye con la API pública GraphQL de AniList — títulos, géneros, puntuaciones, sinopsis y estado de emisión de casi 500.000 registros de anime y manga."
+        "body": "Cada demo a continuación se construye con un conjunto de datos de muestra de anime y manga — títulos, géneros, puntuaciones, sinopsis y estado de emisión de casi 500.000 registros."
       },
       "patterns": {
         "title": "PATRONES",
@@ -21,7 +21,7 @@
     },
     "footer": {
       "brand": "AGENT DOJO — DEMOS DE PATRONES",
-      "dataVia": "DATOS VÍA API GRAPHQL DE ANILIST"
+      "dataVia": "DATOS DE MUESTRA · SIN LLAMADAS DE RED REALES"
     },
     "metaLabels": {
       "bestFor": "IDEAL PARA",
@@ -96,7 +96,7 @@
     "pipeline": {
       "eyebrow": "01 · [ CADENA LINEAL ]",
       "title": "PIPELINE",
-      "intro": "Elige un género. Cada paso se ejecuta contra datos de muestra al estilo AniList — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
+      "intro": "Elige un género. Cada paso se ejecuta contra datos de muestra simulados — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
       "runLabel": "EJECUTAR PIPELINE",
       "runningLabel": "EJECUTANDO…",
       "avatarAlt": "Eris, la agente de Pipeline"
@@ -104,7 +104,7 @@
     "router": {
       "eyebrow": "02 · [ CLASIFICAR Y DESPACHAR ]",
       "title": "ROUTER",
-      "intro": "Escribe un título de anime. Se busca en datos de muestra al estilo AniList, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
+      "intro": "Escribe un título de anime. Se busca en datos de muestra simulados, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
       "placeholder": "ej. Death Note",
       "runLabel": "EJECUTAR ROUTER",
       "runningLabel": "EJECUTANDO…",

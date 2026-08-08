@@ -3,12 +3,12 @@
     "hero": {
       "kicker": "AI AGENT PATTERNS · DEMONSTRATED ON ANIME DATA",
       "subtitle": "Four canonical agent architectures — pipeline, router, reflection, and orchestrator-workers — each walked through step by step against real anime metadata.",
-      "apiNote": "DATA SOURCE: ANILIST GRAPHQL API"
+      "apiNote": "DATA SOURCE: MOCKED SAMPLE DATA"
     },
     "howItWorks": {
       "data": {
         "title": "DATA",
-        "body": "Every demo below is built from AniList's public GraphQL API — titles, genres, scores, synopses, and airing status across roughly 500,000 anime and manga entries."
+        "body": "Every demo below is built from a sample anime and manga dataset — titles, genres, scores, synopses, and airing status across roughly 500,000 entries."
       },
       "patterns": {
         "title": "PATTERNS",
@@ -21,7 +21,7 @@
     },
     "footer": {
       "brand": "AGENT DOJO — PATTERN DEMOS",
-      "dataVia": "DATA VIA ANILIST GRAPHQL API"
+      "dataVia": "SAMPLE DATA · NO LIVE NETWORK CALLS"
     },
     "metaLabels": {
       "bestFor": "BEST FOR",
@@ -96,7 +96,7 @@
     "pipeline": {
       "eyebrow": "01 · [ LINEAR CHAIN ]",
       "title": "PIPELINE",
-      "intro": "Pick a genre. Each step runs against AniList-style sample data — fetch, filter, rank, then a language model writes the digest.",
+      "intro": "Pick a genre. Each step runs against mocked sample data — fetch, filter, rank, then a language model writes the digest.",
       "runLabel": "RUN PIPELINE",
       "runningLabel": "RUNNING…",
       "avatarAlt": "Eris, the Pipeline agent"
@@ -104,7 +104,7 @@
     "router": {
       "eyebrow": "02 · [ CLASSIFY & DISPATCH ]",
       "title": "ROUTER",
-      "intro": "Type an anime title. It's looked up against AniList-style sample data, classified by its genres, then routed to a language-model-powered specialist agent.",
+      "intro": "Type an anime title. It's looked up against mocked sample data, classified by its genres, then routed to a language-model-powered specialist agent.",
       "placeholder": "e.g. Death Note",
       "runLabel": "RUN ROUTER",
       "runningLabel": "RUNNING…",

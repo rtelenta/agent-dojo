@@ -4,7 +4,7 @@ import type { NodeStatus } from "@/components/PatternNode";
 import { useIntervalTick } from "@/hooks/useIntervalTick";
 
 const STEPS = [
-  { label: "FETCH", sub: "Query AniList: seasonal anime, 2026" },
+  { label: "FETCH", sub: "Query sample data: seasonal anime, 2026" },
   { label: "FILTER", sub: "meanScore ≥ 75, status: FINISHED" },
   { label: "RANK", sub: "sort by popularity, desc" },
   { label: "SUMMARIZE", sub: "generate a 5-title digest" },
