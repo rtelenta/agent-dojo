@@ -1,0 +1,188 @@
+schema: spec-driven
+
+context: |
+  ## Project
+  Agent Dojo backend — a standalone Python service that powers the 4 live
+  AI agent pattern demos (Pipeline, Router, Reflection,
+  Orchestrator-Workers) shown on the Agent Dojo site, a technical
+  portfolio piece. Demos run against real anime/manga data from AniList
+  (https://docs.anilist.co/guide/graphql/) and real locally-generated
+  text. This project is self-contained: it owns its own data ingestion,
+  storage, and generation, and exposes them over a REST API for a
+  separate frontend to consume — it does not read from or depend on any
+  files outside this project.
+
+  This is a personal/portfolio project — no paid inference spend. All LLM
+  generation runs **locally via Ollama** on the user's own GPU (RTX 4090,
+  24GB VRAM), not a hosted provider. See "Local infrastructure" below.
+
+  Public showcase, single audience — no authentication/authorization
+  anywhere in this service.
+
+  The database is also local: Postgres + pgvector run in **Docker**
+  (not a hosted provider like Neon) — see "Local infrastructure" below.
+  Combined with local Ollama inference, the whole backend stack runs on
+  the user's own machine with no external service dependency or cost.
+
+  ## Frontend integration
+  A separate Next.js frontend (outside this project) calls this backend
+  **directly from the browser** (no server-side proxy in front of it),
+  using the Vercel AI SDK's client hooks. FastAPI must enable CORS for
+  the frontend's origin(s), configurable via settings/env var.
+
+  The frontend consumes plain-text streaming responses today (the Vercel
+  AI SDK's simple text-stream protocol, not its full data-stream/tool
+  protocol). New pattern endpoints should stream plain text compatibly
+  with that. Upgrading to the full AI SDK data-stream protocol (to also
+  carry structured per-node state, not just text) is an open decision —
+  do not assume it in a proposal/design unless that change is
+  specifically scoped to make the switch.
+
+  Media/catalog endpoints should expose records shaped like:
+  ```
+  { id, title, genres, averageScore, popularity, description }
+  ```
+
+  Do not invent exact route paths or payload shapes as settled fact
+  before they've been decided in a change's design.md — each pattern's
+  first change is where its contract gets fixed. This project never
+  reads the frontend's source to infer that contract — the contract is
+  decided and recorded here, in this project's own artifacts.
+
+  ## AniList data
+  Data source: AniList's public GraphQL API
+  (https://graphql.anilist.co, no auth required, rate-limited). Ingestion
+  is a **one-time/on-demand seed script**, not a scheduled/recurring
+  scraper — this is a portfolio demo, not a live data product.
+
+  ## Local infrastructure (LLM, embeddings, database)
+  Everything this service depends on runs locally — no hosted provider,
+  no ongoing cost:
+
+  **Ollama** (http://localhost:11434) serves both generation and
+  embeddings, consumed through LangChain's `langchain-ollama` package
+  (`ChatOllama` for generation, `OllamaEmbeddings` for embeddings) — one
+  runtime, one dependency, for both concerns.
+  - Chat/generation model: `qwen2.5:14b-instruct` (~9-10GB VRAM at
+    Q4_K_M). Chosen for strong instruction-following and native
+    tool/function-calling support (useful for Router's classification
+    step), while leaving headroom on a 24GB card for the Orchestrator
+    pattern's concurrent parallel-worker calls plus the embedding model
+    running alongside it. Configure `OLLAMA_NUM_PARALLEL` to allow
+    concurrent request handling for the Orchestrator demo.
+  - Embedding model: `nomic-embed-text` (768-dim), pulled and served by
+    the same Ollama instance. Used for pgvector similarity search /
+    Router classification.
+  - Both models must be pulled locally before first run: `ollama pull
+    qwen2.5:14b-instruct` and `ollama pull nomic-embed-text`.
+  - If a change needs a different model (quality/latency tradeoff),
+    state the new model and VRAM footprint explicitly in that change's
+    design.md rather than swapping silently.
+
+  **Postgres + pgvector** run in **Docker** (`pgvector/pgvector:pg16`
+  image via a `docker-compose.yml` at this project's root) — not a
+  hosted provider like Neon. `docker compose up` must be enough to get a
+  DB with the `vector` extension enabled.
+
+  ## Pattern ↔ LangGraph mapping
+  Each pattern is its own LangGraph `StateGraph`:
+  - **Pipeline**: linear graph — fetch (Postgres query by genre) → filter
+    → rank (score/popularity) → summarize (LLM-written digest). No
+    branching, no retries, same sequence every run.
+  - **Router**: classifier node (genre/semantic match, pgvector
+    similarity and/or LLM classification) → conditional edge to one of
+    several specialist-agent nodes → that agent's recommendation.
+  - **Reflection**: draft node → critique node → conditional loop back to
+    a revise node until a quality bar is met or a max-iteration cap is
+    hit → finalize.
+  - **Orchestrator**: orchestrator node fans out to parallel worker nodes
+    (e.g. LangGraph's `Send` API) → converge/compile node produces the
+    final report. Bounded by the slowest worker — and by Ollama's
+    concurrent-request capacity on a single GPU.
+
+  ## Tech stack
+  - Python 3.12+, dependency/venv management via `uv` (`pyproject.toml` +
+    `uv.lock`, run scripts with `uv run`)
+  - Web framework: FastAPI + Uvicorn
+  - Orchestration: LangGraph + LangChain (`langchain-ollama`)
+  - LLM runtime: Ollama, running locally (RTX 4090, 24GB VRAM) — no
+    hosted/paid LLM provider in this project
+  - Database: PostgreSQL + `pgvector` extension, run locally via **Docker**
+    (`pgvector/pgvector:pg16` image, `docker-compose.yml` at this
+    project's root) — no hosted Postgres provider
+  - ORM/driver: SQLAlchemy 2.0 (async) + `asyncpg`, `pgvector`'s
+    SQLAlchemy integration for vector columns, Alembic for migrations
+  - Config/schemas: Pydantic v2 + `pydantic-settings`
+  - Lint/format: `ruff`
+  - Tests: `pytest` + `pytest-asyncio` + `httpx.AsyncClient`
+
+  ## Folder structure
+  Domain-driven layout — one folder per pattern:
+  - `app/core/` — settings, DB session/engine, logging, CORS, app
+    factory (generic, no pattern-specific logic)
+  - `app/db/` — SQLAlchemy models, Alembic migrations, pgvector setup
+  - `app/ingestion/` — AniList GraphQL client, the seed script, embedding
+    generation
+  - `app/media/` — shared catalog/media query endpoint + repository,
+    used by more than one pattern
+  - `app/patterns/pipeline/`, `app/patterns/router/`,
+    `app/patterns/reflection/`, `app/patterns/orchestrator/` — each
+    holds that pattern's `graph.py` (LangGraph `StateGraph`),
+    `router.py` (FastAPI `APIRouter`), and `schemas.py`
+  - `tests/` mirrors the `app/` tree
+
+  ## Code style
+  - Type-hinted throughout; no bare `Any`
+  - Async all the way through (endpoints, DB calls, Ollama/LangChain
+    calls) to match the async Postgres driver
+  - Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`,
+    `docs:`, `test:`)
+  - No comments unless the WHY is non-obvious
+
+  ## Out of scope
+  - Authentication of any kind
+  - Any hosted/paid LLM or embeddings provider (Anthropic, OpenAI, etc.)
+    — this project is local-inference-only via Ollama
+  - Any hosted Postgres provider (Neon or otherwise) — Postgres +
+    pgvector run locally via Docker only
+  - A scheduled/recurring AniList scraper (seed script only, per
+    decision above)
+  - Settling the plain-text vs full AI SDK data-stream protocol question
+    outside a change specifically scoped to decide it
+  - Deployment/hosting target for the service — undecided, flag it if a
+    change needs to assume one (note: a hosted deploy can't reach the
+    user's local Ollama/GPU or local Docker Postgres, so "deploy this
+    publicly" is itself an open question, not just "where")
+
+rules:
+  proposal:
+    - Always include a "Non-goals" section to keep scope tight
+    - State which pattern(s) or shared capability (ingestion, media
+      catalog, core infra) the change touches
+    - If the change touches the frontend-facing contract (routes,
+      payload shapes, streaming protocol), explicitly state that this
+      change is what fixes it, and note that the (separate) frontend
+      will need its own follow-up change to consume it — don't assume
+      that frontend change happens here
+    - Keep proposals under 400 words
+  design:
+    - For any new/changed pattern, describe the LangGraph graph as nodes
+      + edges (a small ASCII diagram is welcome) and mark which nodes
+      call Ollama (chat or embeddings), Postgres, or pgvector
+    - Show the FastAPI endpoint signature (path, request/response
+      schema) and state explicitly whether the response is a plain-text
+      stream (today's contract) or the full AI SDK data-stream protocol
+    - For ingestion/embedding work, state the exact embedding model,
+      library, and vector dimensionality used
+    - Call out any schema change as a new Alembic revision
+  tasks:
+    - Keep tasks small and concrete: one graph node, one endpoint, one
+      migration, etc. per task
+    - Place new code per the folder structure convention
+      (`app/patterns/<pattern>/`, `app/ingestion/`, `app/media/`,
+      `app/core/`, `app/db/`)
+    - Order tasks so the service stays runnable after each one
+      (schema/migration → ingestion/data → graph → endpoint → tests)
+    - A task that changes a pattern's response shape must note that a
+      follow-up change is needed in the (separate) frontend to consume
+      it, without implementing that change here
