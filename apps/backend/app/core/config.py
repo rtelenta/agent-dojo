@@ -1,15 +1,19 @@
 from functools import lru_cache
+from typing import Annotated
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/agent_dojo"
-    cors_origins: list[str] = ["http://localhost:3000"]
-    ollama_base_url: str = "http://localhost:11434"
+    database_url: str
+    cors_origins: Annotated[list[str], NoDecode]
+    ollama_base_url: str
+    anilist_api_url: str = "https://graphql.anilist.co"
+    anilist_seed_size: int = 500
+    anilist_request_delay_seconds: float = 0.7
 
     @field_validator("cors_origins", mode="before")
     @classmethod
