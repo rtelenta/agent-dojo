@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode]
     ollama_base_url: str
     anilist_api_url: str = "https://graphql.anilist.co"
-    anilist_seed_size: int = 500
+    anilist_min_season_year: int = 1940
+    anilist_max_pages: int | None = None
     anilist_request_delay_seconds: float = 0.7
 
     @field_validator("cors_origins", mode="before")
