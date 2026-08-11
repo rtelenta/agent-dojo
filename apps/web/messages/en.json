@@ -85,7 +85,7 @@
   },
   "demo": {
     "backLink": "← AGENT DOJO",
-    "liveStatus": "LIVE · MOCK DATA + AI",
+    "liveStatus": "LIVE",
     "traceLog": "EXECUTION TRACE",
     "tabs": {
       "pipeline": "PIPELINE",
@@ -96,7 +96,7 @@
     "pipeline": {
       "eyebrow": "01 · [ LINEAR CHAIN ]",
       "title": "PIPELINE",
-      "intro": "Pick a genre. Each step runs against mocked sample data — fetch, filter, rank, then a language model writes the digest.",
+      "intro": "Pick a genre. Each step runs against a live backend — fetch, filter, rank, then a language model writes the digest.",
       "runLabel": "RUN PIPELINE",
       "runningLabel": "RUNNING…",
       "avatarAlt": "Eris, the Pipeline agent"
@@ -104,7 +104,7 @@
     "router": {
       "eyebrow": "02 · [ CLASSIFY & DISPATCH ]",
       "title": "ROUTER",
-      "intro": "Type an anime title. It's looked up against mocked sample data, classified by its genres, then routed to a language-model-powered specialist agent.",
+      "intro": "Type an anime title. It's looked up against a live backend, classified by its genres, then routed to a language-model-powered specialist agent.",
       "placeholder": "e.g. Death Note",
       "runLabel": "RUN ROUTER",
       "runningLabel": "RUNNING…",

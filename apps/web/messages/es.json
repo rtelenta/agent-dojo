@@ -85,7 +85,7 @@
   },
   "demo": {
     "backLink": "← AGENT DOJO",
-    "liveStatus": "EN VIVO · DATOS Y IA SIMULADOS",
+    "liveStatus": "EN VIVO",
     "traceLog": "TRAZA DE EJECUCIÓN",
     "tabs": {
       "pipeline": "PIPELINE",
@@ -96,7 +96,7 @@
     "pipeline": {
       "eyebrow": "01 · [ CADENA LINEAL ]",
       "title": "PIPELINE",
-      "intro": "Elige un género. Cada paso se ejecuta contra datos de muestra simulados — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
+      "intro": "Elige un género. Cada paso se ejecuta contra un backend en vivo — obtener, filtrar, clasificar y luego un modelo de lenguaje redacta el resumen.",
       "runLabel": "EJECUTAR PIPELINE",
       "runningLabel": "EJECUTANDO…",
       "avatarAlt": "Eris, la agente de Pipeline"
@@ -104,7 +104,7 @@
     "router": {
       "eyebrow": "02 · [ CLASIFICAR Y DESPACHAR ]",
       "title": "ROUTER",
-      "intro": "Escribe un título de anime. Se busca en datos de muestra simulados, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
+      "intro": "Escribe un título de anime. Se busca en un backend en vivo, se clasifica por sus géneros y se enruta a un agente especialista impulsado por un modelo de lenguaje.",
       "placeholder": "ej. Death Note",
       "runLabel": "EJECUTAR ROUTER",
       "runningLabel": "EJECUTANDO…",

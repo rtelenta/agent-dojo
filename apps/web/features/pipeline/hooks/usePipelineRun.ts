@@ -1,12 +1,10 @@
 "use client";
 
-import { useCompletion } from "@ai-sdk/react";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { NodeStatus } from "@/components/PatternNode";
+import { getMediaByGenre, runPattern } from "@/utils/backendApi";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
-import { mockFetchByGenre } from "@/utils/mockAniList";
-import { sleep } from "@/utils/sleep";
 
 export const PIPELINE_GENRES = [
   "Action",
@@ -44,53 +42,32 @@ export function usePipelineRun() {
   const [status, setStatus] = useState<PipelineStatus>(IDLE_STATUS);
   const streamLogId = useRef<number | null>(null);
 
-  const { complete, completion } = useCompletion({
-    api: "/api/mock-completion",
-    streamProtocol: "text",
-  });
-
-  useEffect(() => {
-    if (streamLogId.current != null) {
-      updateLog(streamLogId.current, completion);
-    }
-  }, [completion, updateLog]);
-
   const mutation = useMutation({
     mutationFn: async (selectedGenre: string) => {
       setStatus({ ...IDLE_STATUS, fetch: "running" });
       addLog("pipeline", `FETCH → querying sample data for genre "${selectedGenre}"`);
-      const list = await mockFetchByGenre(selectedGenre);
+      const list = await getMediaByGenre(selectedGenre);
       addLog("pipeline", `FETCH → retrieved ${list.length} titles`);
       setStatus((s) => ({ ...s, fetch: "done", filter: "running" }));
 
-      await sleep(400);
-      const filtered = list.filter((m) => m.averageScore >= 70);
+      const filtered = list.filter((m) => (m.averageScore ?? 0) >= 70);
       addLog(
         "pipeline",
         `FILTER → ${filtered.length} titles with averageScore ≥ 70`,
       );
       setStatus((s) => ({ ...s, filter: "done", rank: "running" }));
 
-      await sleep(400);
-      const ranked = [...filtered]
-        .sort((a, b) => b.averageScore - a.averageScore)
-        .slice(0, 5)
-        .map((m) => ({ title: m.title, averageScore: m.averageScore }));
-      addLog(
-        "pipeline",
-        `RANK → top ${ranked.length}: ${ranked
-          .map((r) => `${r.title} (${r.averageScore})`)
-          .join(", ")}`,
-      );
+      const { headers, textStream } = await runPattern("pipeline", { genre: selectedGenre });
+      const rankedCount = headers.get("X-Pipeline-Ranked-Count") ?? "0";
+      addLog("pipeline", `RANK → backend ranked top ${rankedCount} titles`);
       setStatus((s) => ({ ...s, rank: "done", summarize: "streaming" }));
 
       streamLogId.current = addLog("pipeline", "");
-      await complete(
-        `Write a digest for the top ${selectedGenre} titles: ${ranked
-          .map((r) => r.title)
-          .join(", ")}`,
-        { body: { kind: "pipeline-digest", params: { genre: selectedGenre, ranked } } },
-      );
+      let digest = "";
+      for await (const chunk of textStream) {
+        digest += chunk;
+        updateLog(streamLogId.current, digest);
+      }
       streamLogId.current = null;
       setStatus((s) => ({ ...s, summarize: "done" }));
     },

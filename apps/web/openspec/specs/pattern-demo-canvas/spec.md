@@ -2,12 +2,12 @@
 
 ## Purpose
 
-The `pattern-demo-canvas` capability covers the `/demo` route: a tabbed canvas with one tab per agent pattern (Pipeline, Router, Reflection, Orchestrator) that visitors run themselves. Each tab lets a visitor supply input and trigger a run, which drives that pattern's step nodes through a queued/running/done sequence and appends timestamped entries to a shared execution trace log, with AI-generated output streamed in via a typewriter effect. All data is backed by mocked AniList-shaped async functions and a mocked language model served through the Vercel AI SDK — no run makes a real network call to AniList or an LLM provider. This capability was created by the `implement-landing-and-demo-screens` change.
+The `pattern-demo-canvas` capability covers the `/demo` route: a tabbed canvas with one tab per agent pattern (Pipeline, Router, Reflection, Orchestrator) that visitors run themselves. Each tab lets a visitor supply input and trigger a run, which drives that pattern's step nodes through a queued/running/done sequence and appends timestamped entries to a shared execution trace log, with AI-generated output streamed in via a typewriter effect. All data and AI-generated text come from the real FastAPI backend's `/media`, `/media/search`, and `/patterns/{pattern}/run` endpoints — no run uses canned/mocked data or a mocked language model. This capability was created by the `implement-landing-and-demo-screens` change and connected to the real backend by the `connect-patterns-to-backend` change.
 
 ## Requirements
 
 ### Requirement: Tabbed canvas shell
-The `/demo` route SHALL render a sticky header with a back link to `/`, 4 tab buttons (kanji + label, one per pattern), and a live-status indicator with a blinking dot, and SHALL show exactly one pattern's tab panel at a time below the header. The status indicator's label SHALL accurately reflect that data and AI output are mocked (e.g. "LIVE · MOCK DATA + AI"), not claim a live connection to a real AniList or LLM provider.
+The `/demo` route SHALL render a sticky header with a back link to `/`, 4 tab buttons (kanji + label, one per pattern), and a live-status indicator with a blinking dot, and SHALL show exactly one pattern's tab panel at a time below the header. The status indicator's label SHALL accurately reflect that data and AI output come from the real backend (e.g. "LIVE" or "LIVE · BACKEND"), not claim the data or AI output is mocked.
 
 #### Scenario: Selecting a tab shows only that pattern's panel
 - **WHEN** a visitor clicks the "ROUTER" tab
@@ -31,16 +31,16 @@ Each pattern's tab SHALL provide its input control(s) (a genre select for Pipeli
 - **WHEN** a run is already in progress for a pattern
 - **THEN** that pattern's RUN button is disabled and shows the running label until the run completes or errors
 
-### Requirement: Mocked data and mocked AI, no real network calls
-All media data used by the demos SHALL come from mock async functions (via TanStack Query), and all AI-generated text SHALL come from a mock language model streamed through the Vercel AI SDK; no demo run SHALL make a request to a real external media API or LLM endpoint. No visitor-facing text (labels, panel copy, or execution trace log lines) SHALL name AniList or GraphQL.
+### Requirement: Real backend data and real AI, no mocked responses
+All media data used by the demos SHALL come from the FastAPI backend's `GET /media` and `GET /media/search` endpoints, and all AI-generated text SHALL come from the backend's `POST /patterns/{pattern}/run` streaming endpoints; no demo run SHALL use canned/mocked data or a mocked language model. No visitor-facing text (labels, panel copy, or execution trace log lines) SHALL name AniList, GraphQL, or the backend's internal implementation details.
 
-#### Scenario: Running a demo makes no external network request
+#### Scenario: Running a demo makes a real backend request
 - **WHEN** a visitor runs any of the 4 pattern demos
-- **THEN** no request is made to any real external media API or LLM provider — all data and generated text come from the app's own mock functions/route
+- **THEN** the browser makes a request to the configured backend's `/media`, `/media/search`, and/or `/patterns/{pattern}/run` endpoints, and the trace log and streamed output reflect that backend's real response — no canned mock data or mock model output is used
 
 #### Scenario: Trace log copy does not name the upstream data source
 - **WHEN** a visitor runs the Pipeline, Router, or Reflection demo
-- **THEN** the timestamped entries appended to the execution trace log describe the action generically (e.g. "querying sample data for ...") without naming AniList or GraphQL
+- **THEN** the timestamped entries appended to the execution trace log describe the action generically (e.g. "querying sample data for ...") without naming AniList, GraphQL, or the backend framework
 
 ### Requirement: Execution trace log
 Each tab panel SHALL show an execution-trace log of timestamped transition entries for that pattern's tag, with AI-generated output revealed into its log entry incrementally (a typewriter effect, via the mock model's streamed response) rather than appearing all at once.
@@ -50,10 +50,14 @@ Each tab panel SHALL show an execution-trace log of timestamped transition entri
 - **THEN** the trace log shows, in order, a SEARCH entry, a CLASSIFY entry, and an AGENT entry whose text streams in progressively rather than appearing instantly
 
 ### Requirement: Run errors reset to idle
-If a run's mocked data lookup fails (e.g. no matching sample title), the pattern's trace log SHALL show an `ERROR →` entry with a message, and that pattern's state SHALL reset to idle so the visitor can retry.
+If a run's backend request fails (e.g. the backend responds 404 for "no match found", or the request errors/times out before a response), the pattern's trace log SHALL show an `ERROR →` entry with a message derived from the backend's error response (or a generic network-failure message), and that pattern's state SHALL reset to idle so the visitor can retry.
 
 #### Scenario: Searching an unmatched title shows an error and resets
-- **WHEN** a visitor runs the Router demo with a title that doesn't match any sample record
+- **WHEN** a visitor runs the Router demo with a title that doesn't match any backend record (backend responds `404 {"detail": "no match found for ..."}`)
+- **THEN** an `ERROR →` entry appears in the trace log and the RUN button becomes enabled again for another attempt
+
+#### Scenario: Backend unreachable shows an error and resets
+- **WHEN** a visitor runs any pattern demo while the backend is unreachable
 - **THEN** an `ERROR →` entry appears in the trace log and the RUN button becomes enabled again for another attempt
 
 ### Requirement: Tab heading agent avatars

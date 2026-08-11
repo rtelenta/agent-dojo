@@ -1,12 +1,10 @@
 "use client";
 
-import { useCompletion } from "@ai-sdk/react";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { NodeStatus } from "@/components/PatternNode";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
-import { mockSearchMedia, type MockMedia } from "@/utils/mockAniList";
-import { sleep } from "@/utils/sleep";
+import { runPattern, searchMedia, type BackendMedia } from "@/utils/backendApi";
 
 export type OrchestratorStatus = {
   genre: NodeStatus;
@@ -26,19 +24,8 @@ export function useOrchestratorRun() {
   const { addLog, updateLog } = useTraceLog();
   const [title, setTitle] = useState("");
   const [status, setStatus] = useState<OrchestratorStatus>(IDLE_STATUS);
-  const [media, setMedia] = useState<MockMedia | null>(null);
+  const [media, setMedia] = useState<BackendMedia | null>(null);
   const streamLogId = useRef<number | null>(null);
-
-  const { complete, completion } = useCompletion({
-    api: "/api/mock-completion",
-    streamProtocol: "text",
-  });
-
-  useEffect(() => {
-    if (streamLogId.current != null) {
-      updateLog(streamLogId.current, completion);
-    }
-  }, [completion, updateLog]);
 
   const mutation = useMutation({
     mutationFn: async (searchTitle: string) => {
@@ -46,7 +33,7 @@ export function useOrchestratorRun() {
       setMedia(null);
       addLog("orchestrator", `DISPATCH → fetching base record for "${searchTitle}"`);
 
-      const found = await mockSearchMedia(searchTitle);
+      const found = await searchMedia(searchTitle);
       setMedia(found);
       setStatus({
         genre: "running",
@@ -59,39 +46,34 @@ export function useOrchestratorRun() {
         `DISPATCH → "${found.title}" — running 3 workers in parallel`,
       );
 
-      const genreDone = sleep(500).then(() => {
-        addLog("orchestrator", `GENRE WORKER → ${found.genres.join(", ")}`);
-        setStatus((s) => ({ ...s, genre: "done" }));
-      });
-      const scoreDone = sleep(700).then(() => {
-        addLog(
-          "orchestrator",
-          `SCORE WORKER → averageScore ${found.averageScore}, popularity ${found.popularity}`,
-        );
-        setStatus((s) => ({ ...s, score: "done" }));
-      });
+      // The backend runs the genre/score/synopsis workers server-side and
+      // only surfaces the genre/score results via response headers, so
+      // those two nodes flip to "done" together once the run starts rather
+      // than on their own separately-timed schedule.
+      const { headers, textStream } = await runPattern("orchestrator", { title: found.title });
 
-      streamLogId.current = addLog("orchestrator", "");
-      const synopsisText =
-        (await complete(`Summarize "${found.title}" in 2 sentences.`, {
-          body: {
-            kind: "orchestrator-synopsis",
-            params: { title: found.title, description: found.description },
-          },
-        })) ?? "";
-      streamLogId.current = null;
-      setStatus((s) => ({ ...s, synopsis: "done" }));
+      const genres = headers.get("X-Orchestrator-Genres") ?? found.genres.join(", ");
+      addLog("orchestrator", `GENRE WORKER → ${genres}`);
+      setStatus((s) => ({ ...s, genre: "done" }));
 
-      await Promise.all([genreDone, scoreDone]);
-
-      await sleep(400);
-      setStatus((s) => ({ ...s, compile: "running" }));
-      addLog("orchestrator", "COMPILE → merging worker outputs into final report");
-      await sleep(400);
+      const averageScore = headers.get("X-Orchestrator-Average-Score") ?? String(found.averageScore ?? "n/a");
+      const popularity = headers.get("X-Orchestrator-Popularity") ?? String(found.popularity ?? "n/a");
       addLog(
         "orchestrator",
-        `COMPILE → ${found.title} — ${found.genres.join("/")} · score ${found.averageScore}. ${synopsisText}`,
+        `SCORE WORKER → averageScore ${averageScore}, popularity ${popularity}`,
       );
+      setStatus((s) => ({ ...s, score: "done" }));
+
+      streamLogId.current = addLog("orchestrator", "");
+      let report = "";
+      for await (const chunk of textStream) {
+        report += chunk;
+        updateLog(streamLogId.current, report);
+      }
+      streamLogId.current = null;
+      setStatus((s) => ({ ...s, synopsis: "done", compile: "running" }));
+
+      addLog("orchestrator", "COMPILE → merging worker outputs into final report");
       setStatus((s) => ({ ...s, compile: "done" }));
     },
     onError: (error) => {
