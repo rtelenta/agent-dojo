@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agent Dojo — Web
+
+A landing page and interactive `/demo` canvas that showcase 4 canonical AI agent architectures — **Pipeline**, **Router**, **Reflection**, and **Orchestrator-Workers** — each run live against a real backend and a real language model, using anime metadata as the sample domain.
+
+## Prerequisites
+
+This app has no built-in fallback data — it calls a real backend for every demo run. Before starting the dev server, get the FastAPI backend (`apps/backend`) running; see [`apps/backend/README.md`](../backend/README.md) for setup.
 
 ## Getting Started
 
-First, run the development server:
+This project uses [Bun](https://bun.sh) as its package manager (pinned via `packageManager` in `package.json`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see the landing page, and [http://localhost:3000/demo](http://localhost:3000/demo) for the pattern canvas.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+bun run build   # production build
+bun run start   # run a production build
+bun run lint    # eslint
+```
 
-## Learn More
+### Backend URL
 
-To learn more about Next.js, take a look at the following resources:
+The web app talks to the backend over `NEXT_PUBLIC_BACKEND_URL`, defaulting to `http://127.0.0.1:8000` if unset (see `utils/backendApi.ts`). Copy `.env.example` to `.env` (or use an `.env.local` file) and adjust it if the backend runs elsewhere:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cp .env.example .env
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+- `app/` — Next.js App Router routes (`/`, `/demo`) and layout.
+- `features/<pattern>/` — per-pattern UI: `components/` (tab + diagram) and `hooks/` (the `use<Pattern>Run` hook driving that pattern's backend calls and trace log), plus `features/landing/` and `features/demo/` for the shared shell.
+- `components/` — shared, pattern-agnostic UI (pattern nodes, avatars, Markdown rendering, etc.).
+- `utils/` — shared helpers, including `backendApi.ts` (the typed client for the FastAPI backend).
+- `messages/` — i18n strings (`en.json`, `es.json`) consumed via `next-intl`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Further Reading
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`design/HANDOFF.md`](./design/HANDOFF.md) — the original design handoff (visual/interaction spec for the landing page and demo canvas).
+- [`apps/backend/README.md`](../backend/README.md) — backend setup and API reference.
+- [`openspec/`](./openspec) — this project's change-planning workflow. Run `openspec status` to see active changes, or use the `/opsx:propose`, `/opsx:apply`, and `/opsx:archive` commands to plan and implement new changes.
