@@ -64,7 +64,7 @@ export function useOrchestratorRun() {
       );
       setStatus((s) => ({ ...s, score: "done" }));
 
-      streamLogId.current = addLog("orchestrator", "");
+      streamLogId.current = addLog("orchestrator", "", { markdown: true });
       let report = "";
       for await (const chunk of textStream) {
         report += chunk;

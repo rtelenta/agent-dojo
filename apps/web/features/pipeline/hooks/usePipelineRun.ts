@@ -62,7 +62,7 @@ export function usePipelineRun() {
       addLog("pipeline", `RANK → backend ranked top ${rankedCount} titles`);
       setStatus((s) => ({ ...s, rank: "done", summarize: "streaming" }));
 
-      streamLogId.current = addLog("pipeline", "");
+      streamLogId.current = addLog("pipeline", "", { markdown: true });
       let digest = "";
       for await (const chunk of textStream) {
         digest += chunk;

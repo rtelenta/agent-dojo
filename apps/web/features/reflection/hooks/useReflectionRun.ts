@@ -42,7 +42,7 @@ export function useReflectionRun() {
       setStatus((s) => ({ ...s, draft: "done", critique: "done", revise: "streaming" }));
 
       const iterations = headers.get("X-Reflection-Iterations") ?? "1";
-      streamLogId.current = addLog("reflection", "");
+      streamLogId.current = addLog("reflection", "", { markdown: true });
       let text = "";
       for await (const chunk of textStream) {
         text += chunk;

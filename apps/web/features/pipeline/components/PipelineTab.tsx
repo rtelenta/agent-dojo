@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { NodeConnector, PatternNode } from "@/components/PatternNode";
+import { StreamedMarkdown } from "@/components/StreamedMarkdown";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
 import { PIPELINE_GENRES, usePipelineRun } from "../hooks/usePipelineRun";
 
@@ -85,7 +86,8 @@ export function PipelineTab() {
           <div className="font-mono max-h-[220px] overflow-y-auto text-xs leading-[1.7] text-teal">
             {pipelineLog.map((entry) => (
               <div key={entry.id}>
-                {entry.time} — {entry.message}
+                {entry.time} —{" "}
+                {entry.markdown ? <StreamedMarkdown text={entry.message} /> : entry.message}
               </div>
             ))}
           </div>

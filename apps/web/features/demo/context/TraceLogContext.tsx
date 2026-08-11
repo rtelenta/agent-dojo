@@ -9,11 +9,13 @@ export type TraceEntry = {
   tag: TraceTag;
   time: string;
   message: string;
+  /** True for the single AI-streamed entry per run, whose message is Markdown. */
+  markdown?: boolean;
 };
 
 type TraceLogContextValue = {
   log: TraceEntry[];
-  addLog: (tag: TraceTag, message: string) => number;
+  addLog: (tag: TraceTag, message: string, options?: { markdown?: boolean }) => number;
   updateLog: (id: number, message: string) => void;
 };
 
@@ -28,12 +30,17 @@ export function TraceLogProvider({
 }) {
   const [log, setLog] = useState<TraceEntry[]>([]);
 
-  const addLog = useCallback((tag: TraceTag, message: string) => {
-    const id = ++nextEntryId;
-    const time = new Date().toLocaleTimeString([], { hour12: false });
-    setLog((prev) => [...prev, { id, tag, time, message }].slice(-300));
-    return id;
-  }, []);
+  const addLog = useCallback(
+    (tag: TraceTag, message: string, options?: { markdown?: boolean }) => {
+      const id = ++nextEntryId;
+      const time = new Date().toLocaleTimeString([], { hour12: false });
+      setLog((prev) =>
+        [...prev, { id, tag, time, message, markdown: options?.markdown }].slice(-300),
+      );
+      return id;
+    },
+    [],
+  );
 
   const updateLog = useCallback((id: number, message: string) => {
     setLog((prev) =>

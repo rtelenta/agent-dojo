@@ -47,7 +47,7 @@ export function useRouterRun() {
       setLane(matchedLane);
       setStatus((s) => ({ ...s, classify: "done", agent: "streaming" }));
 
-      streamLogId.current = addLog("router", "");
+      streamLogId.current = addLog("router", "", { markdown: true });
       let text = "";
       for await (const chunk of textStream) {
         text += chunk;

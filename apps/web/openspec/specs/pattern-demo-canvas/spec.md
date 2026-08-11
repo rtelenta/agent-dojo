@@ -43,11 +43,19 @@ All media data used by the demos SHALL come from the FastAPI backend's `GET /med
 - **THEN** the timestamped entries appended to the execution trace log describe the action generically (e.g. "querying sample data for ...") without naming AniList, GraphQL, or the backend framework
 
 ### Requirement: Execution trace log
-Each tab panel SHALL show an execution-trace log of timestamped transition entries for that pattern's tag, with AI-generated output revealed into its log entry incrementally (a typewriter effect, via the mock model's streamed response) rather than appearing all at once.
+Each tab panel SHALL show an execution-trace log of timestamped transition entries for that pattern's tag. The single entry per run that carries the backend's streamed AI-generated output SHALL be revealed incrementally (a typewriter effect, as chunks arrive from the backend's streaming response) and SHALL render its content as Markdown (headings, bold text, and lists render as such, not as literal `#`/`*`/`-` characters) rather than as raw/escaped text. All other trace-log entries (transition and error lines) SHALL render as plain text.
 
 #### Scenario: Trace log records transitions in order
 - **WHEN** a visitor runs the Router demo
 - **THEN** the trace log shows, in order, a SEARCH entry, a CLASSIFY entry, and an AGENT entry whose text streams in progressively rather than appearing instantly
+
+#### Scenario: Streamed Markdown output renders formatted, not literal
+- **WHEN** a visitor runs the Orchestrator demo and the backend streams a report containing a Markdown heading and bold text (e.g. `### Final Report` and `**Genres:**`)
+- **THEN** the trace log's report entry renders a heading element and bold text, not the literal `###`/`**` characters
+
+#### Scenario: Transition entries stay plain text
+- **WHEN** a visitor runs any pattern demo
+- **THEN** the non-AI transition entries (e.g. `FETCH → ...`, `CLASSIFY → ...`) render as plain text even if their message happens to contain characters like `-` or `*`
 
 ### Requirement: Run errors reset to idle
 If a run's backend request fails (e.g. the backend responds 404 for "no match found", or the request errors/times out before a response), the pattern's trace log SHALL show an `ERROR →` entry with a message derived from the backend's error response (or a generic network-failure message), and that pattern's state SHALL reset to idle so the visitor can retry.

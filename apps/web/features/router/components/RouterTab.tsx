@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { PatternNode } from "@/components/PatternNode";
+import { StreamedMarkdown } from "@/components/StreamedMarkdown";
 import { useTraceLog } from "@/features/demo/context/TraceLogContext";
 import { ROUTER_LANES } from "../hooks/useRouterDemo";
 import { useRouterRun } from "../hooks/useRouterRun";
@@ -96,7 +97,8 @@ export function RouterTab() {
           <div className="font-mono max-h-[220px] overflow-y-auto text-xs leading-[1.7] text-teal">
             {routerLog.map((entry) => (
               <div key={entry.id}>
-                {entry.time} — {entry.message}
+                {entry.time} —{" "}
+                {entry.markdown ? <StreamedMarkdown text={entry.message} /> : entry.message}
               </div>
             ))}
           </div>
