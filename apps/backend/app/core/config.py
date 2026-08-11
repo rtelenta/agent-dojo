@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     anilist_max_pages: int | None = None
     anilist_request_delay_seconds: float = 0.7
 
+    ollama_chat_model: str = "qwen2.5:14b-instruct"
+    ollama_embed_model: str = "nomic-embed-text"
+    pipeline_score_threshold: int = 70
+    pipeline_top_n: int = 5
+    reflection_max_iterations: int = 2
+    router_candidate_limit: int = 3
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_cors_origins(cls, value: str | list[str]) -> str | list[str]:
